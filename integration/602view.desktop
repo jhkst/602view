@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=602view
+GenericName=Text602 viewer
+Comment=View and convert documents of the DOS word processor Text602
+Exec=602view-open %f
+Icon=x-office-document
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/x-t602;

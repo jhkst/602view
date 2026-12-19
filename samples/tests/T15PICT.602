@@ -1,0 +1,18 @@
+@CT 0
+@PL 36
+@MT 3
+@MB 3
+@LH 6
+@OP
+Obrazek TIF bez komprese, 6 radku x 24 sloupcu:
+.PI PIC1.TIF,6,24,0
+Text za obrazkem.
+PCX, odsazeny o 10 sloupcu:
+.PI PIC2.PCX,6,24,10
+BMP otoceny o 90 stupnu:
+.PI PIC3.BMP,6,24,0,90
+TIF Group 4:
+.PI PIC4.TIF,6,24,0
+Inverzni:
+.PI PIC1.TIF,6,24,0,i
+Konec.

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>602view - Text602 documents in your browser</title>
+<meta name="description" content="Open, view, print and convert documents of the DOS word processor Text602 (.602, .t602) in the browser or on the command line. Nothing is uploaded.">
+<style>
+  :root { --ink:#20242b; --muted:#5b6472; --line:#d9dee6; --bg:#f7f8fa; --accent:#1f5fbf; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color:var(--ink); background:#fff; }
+  a { color:var(--accent); }
+  header.top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 22px; border-bottom:1px solid var(--line); background:var(--bg); }
+  header.top .brand { font-weight:700; letter-spacing:.2px; font-family:ui-monospace,'IBM Plex Mono',Menlo,Consolas,monospace; }
+  header.top nav { display:flex; gap:16px; align-items:center; flex-wrap:wrap; font-size:14px; }
+  .lang button { font:inherit; border:1px solid var(--line); background:#fff; padding:2px 9px; cursor:pointer; }
+  .lang button[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  main { max-width:980px; margin:0 auto; padding:0 22px 60px; }
+  .hero { padding:56px 0 30px; }
+  .hero h1 { font-size:clamp(30px,5vw,46px); line-height:1.12; margin:0 0 14px; }
+  .hero p { font-size:19px; color:var(--muted); max-width:680px; margin:0 0 24px; }
+  .btn { display:inline-block; padding:10px 18px; border-radius:6px; text-decoration:none; font-weight:600; margin:0 10px 10px 0; border:1px solid var(--accent); }
+  .btn.primary { background:var(--accent); color:#fff; }
+  h2 { font-size:25px; margin:46px 0 14px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:16px 18px; background:var(--bg); }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr)); gap:18px; }
+  figure { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; }
+  figure a.img { display:block; background:#e6eaf0; padding:10px; }
+  figure img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; object-position:top; border:1px solid #cfd6e0; background:#fff; } /* the top of the page: that is where the text is */
+  figcaption { padding:10px 14px 12px; font-size:14px; color:var(--muted); }
+  figcaption b { color:var(--ink); }
+  pre { background:#14181f; color:#e7ecf3; padding:16px 18px; border-radius:8px; overflow:auto; font:14px/1.5 ui-monospace,'IBM Plex Mono',Menlo,Consolas,monospace; }
+  code { font-family:ui-monospace,'IBM Plex Mono',Menlo,Consolas,monospace; font-size:.92em; }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  td,th { border-bottom:1px solid var(--line); text-align:left; padding:7px 10px; vertical-align:top; }
+  footer { border-top:1px solid var(--line); padding:22px; text-align:center; color:var(--muted); font-size:14px; background:var(--bg); }
+  /* body only: the lang attribute of <html> itself must not hide the page */
+  body [lang="cs"] { display:none; }
+  html[data-lang="cs"] body [lang="en"] { display:none; }
+  html[data-lang="cs"] body [lang="cs"] { display:revert; }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">602view</span>
+  <nav>
+    <a href="app/"><span lang="en">Viewer</span><span lang="cs">Prohlížeč</span></a>
+    <a href="#gallery"><span lang="en">Gallery</span><span lang="cs">Ukázky</span></a>
+    <a href="#cli"><span lang="en">Command line</span><span lang="cs">Příkazová řádka</span></a>
+    <a href="https://github.com/jhkst/602view">GitHub</a>
+    <span class="lang"><button type="button" data-set="en">EN</button> <button type="button" data-set="cs">CS</button></span>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <h1><span lang="en">Read old Text602 documents in your browser.</span><span lang="cs">Staré dokumenty z Textu602 přímo v prohlížeči.</span></h1>
+    <p lang="en">602view opens <code>.602</code> files from the DOS word processor Text602 and shows them the way the original printed them: pages, headers, footers, styles, pictures, Czech and Cyrillic code pages. Nothing is uploaded, nothing is installed.</p>
+    <p lang="cs">602view otevře soubory <code>.602</code> z DOSového textového editoru Text602 a ukáže je tak, jak je tiskl originál: stránky, hlavičky, patičky, styly písma, obrázky, české i ruské znakové sady. Nic se nenahrává a nic se neinstaluje.</p>
+    <a class="btn primary" href="app/"><span lang="en">Open the viewer</span><span lang="cs">Otevřít prohlížeč</span></a>
+    <a class="btn" href="app/?doc=samples/tests/T05STYLE.602"><span lang="en">Try an example</span><span lang="cs">Vyzkoušet příklad</span></a>
+  </section>
+
+  <section>
+    <div class="cards">
+      <div class="card"><h3><span lang="en">Faithful to the original</span><span lang="cs">Věrné originálu</span></h3>
+        <p lang="en">Page length, margins, <code>@HE</code>/<code>@FO</code>, page numbers, line spacing, <code>@CP</code>, high and wide text, tabs and soft hyphens follow what the original Text602 3.1 did. All character tables were checked against the original.</p>
+        <p lang="cs">Délka strany, okraje, <code>@HE</code>/<code>@FO</code>, čísla stran, řádkování, <code>@CP</code>, vysoké a široké písmo, tabulátory i měkké pomlčky odpovídají originálnímu Textu602 3.1. Všechny znakové tabulky jsou ověřené proti originálu.</p></div>
+      <div class="card"><h3><span lang="en">Code pages</span><span lang="cs">Znakové sady</span></h3>
+        <p lang="en">KEYBCS2 (Kamenický), Latin 2 and KOI8-CS, each in Latin and in Cyrillic (<code>/r</code>) mode.</p>
+        <p lang="cs">KEYBCS2 (Kamenický), Latin 2 a KOI8-CS, každá v latince i v azbuce (režim <code>/r</code>).</p></div>
+      <div class="card"><h3><span lang="en">Printer profiles</span><span lang="cs">Profily tiskáren</span></h3>
+        <p lang="en">A clean reading view by default, or the look of an Epson 9/24 pin, LaserJet, Canon, BubbleJet, StarJet, the T602 editor window, or plain ASCII. Print gives one A4 sheet per page.</p>
+        <p lang="cs">Ve výchozím stavu čistý čtecí vzhled, nebo vzhled Epsonu 9/24 jehel, LaserJetu, Canonu, BubbleJetu, StarJetu, okna editoru T602 či prostého ASCII. Tisk dává jeden list A4 na stranu.</p></div>
+      <div class="card"><h3><span lang="en">Pictures</span><span lang="cs">Obrázky</span></h3>
+        <p lang="en"><code>.PI</code> pictures in TIFF (also LZW, PackBits and fax compression), PCX and BMP. Select the pictures together with the document.</p>
+        <p lang="cs">Obrázky <code>.PI</code> ve formátu TIFF (i LZW, PackBits a faxová komprese), PCX a BMP. Obrázky vyberte spolu s dokumentem.</p></div>
+      <div class="card"><h3><span lang="en">Private</span><span lang="cs">Soukromé</span></h3>
+        <p lang="en">The file is read and drawn by your browser. It never leaves your computer.</p>
+        <p lang="cs">Soubor čte a kreslí váš prohlížeč. Z počítače nikam neodchází.</p></div>
+      <div class="card"><h3><span lang="en">Command line</span><span lang="cs">Příkazová řádka</span></h3>
+        <p lang="en"><code>602view</code> converts to text, HTML, PDF or PNG with the same engine.</p>
+        <p lang="cs"><code>602view</code> převádí na text, HTML, PDF nebo PNG stejným jádrem.</p></div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <h2><span lang="en">How documents look</span><span lang="cs">Jak dokumenty vypadají</span></h2>
+    <p lang="en">Pages printed by this program with the default <i>Clean</i> profile (A4). Click a picture to open the same document in the viewer.</p>
+    <p lang="cs">Strany vytištěné tímto programem s výchozím profilem <i>Clean</i> (A4). Kliknutím otevřete stejný dokument v prohlížeči.</p>
+    <div class="gallery">
+      <!--GALLERY-->
+    </div>
+  </section>
+
+  <section id="cli">
+    <h2><span lang="en">Command line</span><span lang="cs">Příkazová řádka</span></h2>
+    <p lang="en">Needs Node.js 18 or newer. PDF and PNG output also need Google Chrome or Chromium (and <code>pdftoppm</code> for PNG).</p>
+    <p lang="cs">Vyžaduje Node.js 18 nebo novější. Pro PDF a PNG je navíc potřeba Google Chrome nebo Chromium (a pro PNG <code>pdftoppm</code>).</p>
+<pre>git clone https://github.com/jhkst/602view.git
+cd 602view &amp;&amp; npm install
+
+node bin/602view.js dopis.602                       # text to the terminal
+node bin/602view.js dopis.602 -o dopis.html          # one self-contained HTML file
+node bin/602view.js dopis.602 -o dopis.pdf -p a4-paper
+node bin/602view.js -c ruska.602 -o ruska.txt        # Cyrillic mode
+node bin/602view.js --help</pre>
+  </section>
+
+  <section>
+    <h2><span lang="en">How it was checked</span><span lang="cs">Jak je to ověřené</span></h2>
+    <table>
+      <tr><td><span lang="en">Original program</span><span lang="cs">Původní program</span></td><td><span lang="en">The original Text602 3.1 was run in an emulator and driven by script: character tables (screen and print), page layout, headers and footers, <code>@CP</code>, line spacing and pictures were measured, not guessed.</span><span lang="cs">Originální Text602 3.1 běžel v emulátoru řízeném skriptem: znakové tabulky (obrazovka i tisk), rozvržení stránky, hlavičky a patičky, <code>@CP</code>, řádkování a obrázky se měřily, ne odhadovaly.</span></td></tr>
+      <tr><td><span lang="en">Test documents</span><span lang="cs">Testovací dokumenty</span></td><td><span lang="en">The synthetic test documents were printed by the original and must give the same pages here (they are in the repository).</span><span lang="cs">Syntetické testovací dokumenty vytiskl originál a tady musí dát stejné strany (jsou v repozitáři).</span></td></tr>
+      <tr><td><span lang="en">Automated tests</span><span lang="cs">Automatické testy</span></td><td><span lang="en">More than 200 tests, including picture decoders checked against files written by libtiff and ImageMagick.</span><span lang="cs">Více než 200 testů, včetně dekodérů obrázků ověřených proti souborům zapsaným knihovnami libtiff a ImageMagick.</span></td></tr>
+    </table>
+  </section>
+</main>
+<footer>
+  <span lang="en">Text602 is a product of Software602. This project is independent and not affiliated with it. Font: IBM Plex Mono (SIL Open Font License).</span>
+  <span lang="cs">Text602 je produkt firmy Software602. Tento projekt je nezávislý a není s ní nijak spojený. Písmo: IBM Plex Mono (SIL Open Font License).</span>
+  <br><a href="LICENSE">MIT License</a> · <a href="THIRD-PARTY-NOTICES.md"><span lang="en">Third-party notices</span><span lang="cs">Licence třetích stran</span></a>
+</footer>
+<script>
+  (function () {
+    const saved = localStorage.getItem('lang');
+    const lang = saved || ((navigator.language || 'en').startsWith('cs') ? 'cs' : 'en');
+    function set(l) {
+      document.documentElement.dataset.lang = l; document.documentElement.lang = l;
+      document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
+      localStorage.setItem('lang', l);
+    }
+    document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => set(b.dataset.set)));
+    set(lang);
+  })();
+</script>
+</body>
+</html>

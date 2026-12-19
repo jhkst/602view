@@ -1,0 +1,23 @@
+# Runs the tests on every push and pull request, on the Node versions the package declares (engines: >=22; older Node versions are out of support).
+# Tests that need Chrome, poppler or the private corpus (T602_CORPUS) skip themselves when those are missing.
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test

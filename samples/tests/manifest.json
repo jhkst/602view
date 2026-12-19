@@ -1,0 +1,102 @@
+{
+ "T01KEYB": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 1
+ },
+ "T02LAT2": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 1
+ },
+ "T03KOI8": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 1
+ },
+ "T04CYR": {
+  "flags": "/r",
+  "driver": "EPSR9_DG",
+  "pages": 1
+ },
+ "T05STYLE": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 1
+ },
+ "T06PAGES": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 3,
+  "pageNumbersInHeader": [
+   5,
+   6,
+   7
+  ]
+ },
+ "T07AUTO": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 2
+ },
+ "T08OP": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 2
+ },
+ "T09LH": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 1
+ },
+ "T10CP": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 3
+ },
+ "T11MARG": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 1
+ },
+ "T12SPEC": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 1
+ },
+ "T13FONTS": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 1
+ },
+ "T14BOX": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 1
+ },
+ "T15PICT": {
+  "flags": "",
+  "driver": "EPS24_LG",
+  "pages": 2,
+  "picturesPerPage": [
+   4,
+   1
+  ]
+ },
+ "T16CMD": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 2
+ },
+ "T17PG": {
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 7
+ },
+ "T18MERGE": {
+  "merge": true,
+  "flags": "",
+  "driver": "EPS9__DG",
+  "pages": 3
+ }
+}

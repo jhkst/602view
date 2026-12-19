@@ -11,14 +11,14 @@ const CharsetMode = {
 
 const CharsetTable = {  
     [CharsetMode.LATIN]: {                               
-        [Charset.KEYBCS2]: "⌂ČüéďäĎŤčěĚĹÍľĺÄÁÉžŽôöÓůÚýÖÜŠĽÝŘťáíóúňŇŮÔšřŕŔ¼§«»ÇÇù│┤ß£ÆØÅæøå  ┐└┴┬├─┼¤òì₧¡Ñ¿ñèˇ½       à┘┌█▄´°▀αβΓπ∑σµτΦΘΩδ∞øε∩≡±≥≤⌠⌡÷≈ºÀˆ√˝²  ",
-        [Charset.LATIN2] : "⌂Çüéùäůè£ÆØÅæøÄÄåÉĹĺôöĽľ òÖÜŤťì₧čáíóú¡ÑŽž¿ñ∑σČ‒«»τ  │┤Á Ě    ≡±≥┐└┴┬├─┼≤⌠⌡≈º√²½¼¤αβĎΓďŇÍπě┘┌█▄µŮ▀ÓßÔΦΘňŠšŔÚŕΩýÝδ∞ø˝εˇ∩§÷à´°ÀˆŘř  ",
-        [Charset.KOI8CS] : "⌂Çùè§ß£ÆØÅæøå ¤¤òì₧¡Ñ¿ñ█▄▀       ≡±≥≤⌠⌡÷≈º√²½¼‒«»αβΓπ∑σµτΦΘΩδ∞øε∩┌á└čďěŕ─üíůĺľöňóôäřšťú├éàýž┬ˇ´°┼┐Á┘ČĎĚŔ│ÜÍŮĹĽÖŇÓÔÄŘŠŤÚ┤ÉÀÝŽ┴˝ˆ  ",
+        [Charset.KEYBCS2]: "⌂ČüéďäĎŤčěĚĹÍľĺÄÁÉžŽôöÓůÚýÖÜŠĽÝŘťáíóúňŇŮÔšřŕŔ¼§«»ÇÇù│┤ß£ÆØÅæøå  ┐└┴┬├─┼¤òì₧¡Ñ¿ñèˇ½       à┘┌█▄´°▀αβΓπ∑σµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈ºÀˆ√˝²  ",
+        [Charset.LATIN2] : "⌂Çüéùäůè£ÆØÅæøÄÄåÉĹĺôöĽľ òÖÜŤťì₧čáíóú¡ÑŽž¿ñ∑σČ‒«»τ  │┤Á Ě    ≡±≥┐└┴┬├─┼≤⌠⌡≈º√²½¼¤αβĎΓďŇÍπě┘┌█▄µŮ▀ÓßÔΦΘňŠšŔÚŕΩýÝδ∞φ˝εˇ∩§÷à´°ÀˆŘř  ",
+        [Charset.KOI8CS] : "⌂Çùè§ß£ÆØÅæøå ¤¤òì₧¡Ñ¿ñ█▄▀       ≡±≥≤⌠⌡÷≈º√²½¼‒«»αβΓπ∑σµτΦΘΩδ∞φε∩┌á└čďěŕ─üíůĺľöňóôäřšťú├éàýž┬ˇ´°┼┐Á┘ČĎĚŔ│ÜÍŮĹĽÖŇÓÔÄŘŠŤÚ┤ÉÀÝŽ┴˝ˆ  ",
     },
     [CharsetMode.CYRILLIC]: {
         [Charset.KEYBCS2]: "⌂ČüéďäĎŤčěĚĹÍľĺÄÁÉžŽôöÓůÚýÖÜŠĽÝŘťáíóúňŇŮÔšřŕŔк§лмББВ│┤ßДЁЖЗИЙК  ┐└┴┬├─┼ЛМНПРТУФГˇйЦЧШЩЪЫЬà┘┌█▄´°▀нпртуфцчшщъыьэюяЭЮЯбвгдёжÀˆз˝и  ",
         [Charset.LATIN2]:  "⌂БüéВäůГДЁЖЗИЙÄÄКÉĹĺôöĽľ МÖÜŤťНПčáíóúРТŽžУФуфČ‒лмчЦЧ│┤ÁШĚЩЪЫЬЭЮЯ┐└┴┬├─┼бвгёжзийкЛнпĎрďŇÍтě┘┌█▄цŮ▀ÓßÔшщňŠšŔÚŕъýÝыьэ˝юˇя§дà´°ÀˆŘř  ",
-        [Charset.KOI8CS]:  "⌂БВГ§ßДЁЖЗИЙК ЛЛМНПРТУФ█▄▀ЦЧШЩЪЫЬЭЮЯбвгдёжзийк‒лмнпртуфцчшщъыьзюя┌á└čďěŕ─üíůĺľöňóôäřšťú├éàýž┬ˇ´°┼┐Á┘ČĎĚŔ│ÜÍŮĹĽÖŇÓÔÄŘŠŤÚ┤ÉÀÝŽ┴˝ˆ  ",
+        [Charset.KOI8CS]:  "⌂БВГ§ßДЁЖЗИЙК ЛЛМНПРТУФ█▄▀ЦЧШЩЪЫЬЭЮЯбвгдёжэийк‒лмнпртуфцчшщъыьзюя┌á└čďěŕ─üíůĺľöňóôäřšťú├éàýž┬ˇ´°┼┐Á┘ČĎĚŔ│ÜÍŮĹĽÖŇÓÔÄŘŠŤÚ┤ÉÀÝŽ┴˝ˆ  ",
     }
 }
 
@@ -29,6 +29,14 @@ const LineHeight = {
 }
 
 const FontStyle = {
+    ELITE:       0x01,
+    CONDENSED:   0x03,
+    USER1:       0x11,
+    USER2:       0x12,
+    USER3:       0x15,
+    USER4:       0x17,
+    USER5:       0x18,
+    USER6:       0x19,
     BOLD:        0x02,
     ITALIC:      0x04,
     UNDERLINE:   0x13,
@@ -39,10 +47,40 @@ const FontStyle = {
     BIG:         0x1d
 }
 
+// Other formats that are found under the .602 / .t602 extension or are opened by mistake. Text602 text files have no magic number (most
+// start with "@CT"), so only files that are certainly something else are recognised.
+const FOREIGN_FORMATS = [
+    { kind: 'ole2', bytes: [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1],
+      what: 'a 602Text document of the 602Pro / 602PC SUITE (an OLE2 compound file), a newer format that uses the same .602 extension' },
+    { kind: 'zip', bytes: [0x50, 0x4b, 0x03, 0x04], what: 'a ZIP container (for example 602XML, OpenDocument or Office Open XML)' },
+    { kind: 'rtf', bytes: [0x7b, 0x5c, 0x72, 0x74, 0x66], what: 'an RTF document' },
+    { kind: 'pdf', bytes: [0x25, 0x50, 0x44, 0x46, 0x2d], what: 'a PDF document' },
+];
+
+class NotT602Error extends Error {
+    constructor(kind, what) {
+        super('This is not a Text602 text file: it is ' + what + '. 602view reads the DOS Text602 format (.602 / .t602, usually starting with "@CT").');
+        this.name = 'NotT602Error';
+        this.kind = kind;
+    }
+}
+
+// Returns {kind, what} for a file that is certainly not a Text602 text file, else null.
+function identifyForeignFormat(arrayBuffer) {
+    const b = new Uint8Array(arrayBuffer, 0, Math.min(8, arrayBuffer.byteLength));
+    const f = FOREIGN_FORMATS.find(x => x.bytes.length <= b.length && x.bytes.every((v, i) => b[i] === v));
+    return f ? { kind: f.kind, what: f.what } : null;
+}
+
 // Description: 602Reader class to read and render 602 files
 class T602Reader {
 
+    // Diagnostics (an ignored command, an unknown control character) go to `log` (warn, debug); a program can set its own, e.g. a silent one.
+    log = console;
+
     constructor(arrayBuffer) {
+        const foreign = identifyForeignFormat(arrayBuffer);
+        if (foreign) throw new NotT602Error(foreign.kind, foreign.what);
         this.lineFileReader = new LineFileReader(arrayBuffer);
         this.charsetMode = CharsetMode.LATIN;
         this.charsetTable = Charset.KEYBCS2;
@@ -50,14 +88,16 @@ class T602Reader {
 
     render(documentWriter) {
         this.lineFileReader.onNextLine(line => this.#processLine(line, documentWriter));
+        if (documentWriter.endDocument) documentWriter.endDocument();
     }
 
     setCharsetMode(charsetMode) {
         this.charsetMode = charsetMode;
     }
 
+    // Measured in Text602 3.1: @CT 3 and @CT 9 print like @CT 2 (KOI8-CS), a negative or a non numeric value like @CT 0.
     #setCharsetTable(charsetTable) {
-        this.charsetTable = charsetTable;
+        this.charsetTable = charsetTable >= Charset.KOI8CS ? Charset.KOI8CS : charsetTable === Charset.LATIN2 ? Charset.LATIN2 : Charset.KEYBCS2;
     }
 
     #processLine(line, documentWriter) {
@@ -76,7 +116,10 @@ class T602Reader {
                 cmd = fullCmd.substring(1, 3);
                 param = fullCmd.length > 3 ? fullCmd.substring(4) : null;
             } else {
-                cmd = /^\.(\w+)/.exec(fullCmd)[1];
+                const m = /^\.(\w+)/.exec(fullCmd);
+                // ". text" or "...": T602 does not print a line that starts with a dot, whatever follows (measured in T602 3.1)
+                if (!m) return;
+                cmd = m[1];
                 param = fullCmd.substring(cmd.length + 1);
             }
 
@@ -87,8 +130,9 @@ class T602Reader {
                     this.#processDotCmd(cmd, param, documentWriter);
                 }
             } catch (e) {
-                console.warn(e.message);
-                this.#processText(line, documentWriter);
+                this.log.warn(e.message);
+                // an unknown @command is printed as text by T602; an unknown .command is not printed at all
+                if (isAtCmd) this.#processText(line, documentWriter);
             }
         } else {
             this.#processText(line, documentWriter);
@@ -123,14 +167,14 @@ class T602Reader {
             case 'ST': this.#cmdIgnore(cmd, param); break; //?
     
             case 'PA': documentWriter.newPage(); break;  //?
-            case 'PG': this.#cmdIgnore(cmd, param); break; //Page Break?
+            case 'PG': if (documentWriter.setPrintPageNumber) documentWriter.setPrintPageNumber(); break; // page numbers on again (cancels @OP)
             case 'PC': this.#cmdIgnore(cmd, param); break; //Page Count?
             case 'HM': this.#cmdIgnore(cmd, param); break;
             case 'FM': this.#cmdIgnore(cmd, param); break;
-            case 'CP': this.#cmdIgnore(cmd, param); break; // @CP 5 // forbid page break (for next line) @CP 7 sometimes too
+            case 'CP': documentWriter.conditionalPage(parseInt(param)); break; // conditional page break, see docs/FORMAT.md
             case 'KP': this.#cmdIgnore(cmd, param); break; //?
             case 'IX': this.#cmdIgnore(cmd, param); break; //?
-            case 'PI': this.#cmdPicture(param.split(',')); break;
+            case 'PI': this.#cmdPicture(param.split(','), documentWriter); break;
             case 'DF': this.#cmdIgnore(cmd, param); break;
             case 'NT': this.#cmdIgnore(cmd, param); break;
             case 'SV': this.#cmdIgnore(cmd, param); break;
@@ -144,11 +188,12 @@ class T602Reader {
     #processDotCmd(cmd, param, documentWriter) {
         cmd = cmd.toUpperCase();
         switch (cmd) {
+            case 'KP': this.#cmdIgnore(cmd, param); break; // Keep page / keep lines together?
             case 'KAP': this.#cmdIgnore(cmd, param); break; // Chapter title
             case 'ENDTEXT': this.#cmdIgnore(cmd, param); break; // End of text
             case 'PA': documentWriter.newPage(); break; // Page break
             case 'STOP': this.#cmdIgnore(cmd, param); break; // End of document
-            case 'PI': this.#cmdPicture(param.split(',')); break; // Picture
+            case 'PI': this.#cmdPicture(param.split(','), documentWriter); break; // Picture
             case 'PROC': this.#cmdIgnore(cmd, param); break; // Procedure
             case 'FOR': this.#cmdIgnore(cmd, param); break; // For loop
             case 'ENDFOR': this.#cmdIgnore(cmd, param); break; // End of for loop
@@ -158,18 +203,25 @@ class T602Reader {
     }
 
     #cmdIgnore(cmd, param) {
-        console.warn('Ignoring command', cmd, 'with param', param);
+        this.log.debug('Ignoring command', cmd, 'with param', param);
     }
 
-    #cmdPicture(params) {
-        console.info('Picture', params);
-        let file = params[0];
-        let height = params[1];
-        let width = params[2];
-        let inverse = params.slice(3).includes('i');
-        let rotation = params.slice(3).find(p => !isNaN(p)) || 0;
-
-        console.info('Picture', file, height, width, rotation, inverse);
+    // .PI file,height,width,leftMargin[,rotation][,i]   (the line T602 inserts from Dokument > Obrazek; verified in T602 3.1:
+    // height in lines, width and left margin in columns, rotation 0/90/180/270, "i" = inverse)
+    #cmdPicture(params, documentWriter) {
+        const p = params.map(x => x.trim());
+        const num = (v, d) => { const n = parseInt(v, 10); return Number.isNaN(n) ? d : n; };
+        const rest = p.slice(4).map(x => x.toLowerCase());
+        const rotation = rest.map(x => parseInt(x, 10)).find(n => [90, 180, 270].includes(n)) || 0;
+        const picture = {
+            file: p[0] || '',
+            height: Math.max(0, num(p[1], 5)),
+            width: Math.max(0, num(p[2], 20)),
+            left: Math.max(0, num(p[3], 0)),
+            rotation,
+            inverse: rest.includes('i'),
+        };
+        if (documentWriter && documentWriter.writePicture) documentWriter.writePicture(picture);
     }
 
     #charToUtf8(ch, charsetMode = CharsetMode.LATIN, charsetTable = Charset.KEYBCS2) {
@@ -182,10 +234,26 @@ class T602Reader {
         }
     }
 
+    // 0x8D is T602's soft line end: it ends a wrapped line of a paragraph and is followed by LF only (not CR LF); the formatting
+    // hyphen is 0xAD 0x8D at such a line end. Verified by printing samples/tests/T12SPEC.602 with T602 3.1: everywhere else (in
+    // the middle of a line, or before CR LF) 0x8D is printed as the character of the code page table, and 0xAD 0x8D as '-' + that
+    // character.
     #processText(line, documentWriter) {
         documentWriter.newLine();
+        const soft = line.softEnd === true;
         for (let i = 0; i < line.length; i++) {
-            if (line[i] < 32 || line[i] === 0x8d || line[i] === 0xfe || line[i] === 0xad) {
+            const atEnd = soft && i === line.length - 1;
+            if (line[i] === 0xad && line[i + 1] === 0x8d) { // formatting hyphen
+                documentWriter.writeChar('-');
+                i++;
+                if (!(soft && i === line.length - 1)) this.#writeChar(documentWriter, 0x8d);
+                continue;
+            }
+            if (line[i] === 0x8d) {
+                if (!atEnd) this.#writeChar(documentWriter, 0x8d);
+                continue;
+            }
+            if (line[i] < 32 || line[i] === 0xfe || line[i] === 0xad) {
                 this.#processControlChar(line[i], documentWriter);
             } else {
                 this.#writeChar(documentWriter, line[i]);
@@ -207,23 +275,20 @@ class T602Reader {
             case FontStyle.UPPER_INDEX:
             case FontStyle.LOWER_INDEX:
             case FontStyle.BIG:
+            case FontStyle.ELITE:     // 12 cpi, toggle (observed: stays on until the next 0x01)
+            case FontStyle.CONDENSED: // 17 cpi, toggle (also stays on across lines)
+            case FontStyle.USER1: case FontStyle.USER2: case FontStyle.USER3:
+            case FontStyle.USER4: case FontStyle.USER5: case FontStyle.USER6: // printer defined (see profiles)
                 documentWriter.switchFontStyle(ch);
-    
-            case 0x01: console.debug('Elite'); break;
-            case 0x03: console.debug('Condensed'); break;
+                break;
+
             case 0x09: documentWriter.writeTab(); break;
-            case 0x11: console.debug('User1'); break;
-            case 0x12: console.debug('User2'); break;
-            case 0x15: console.debug('User3'); break;
-            case 0x17: console.debug('User4'); break;
-            case 0x18: console.debug('User5'); break;
-            case 0x19: console.debug('User6'); break;
-            case 0x1a: console.debug('1A', ch); break;
-            case 0x8d: console.debug('8D', ch); break;
-            case 0xad: console.debug('AD', ch); break;
+            case 0x1a: this.log.debug('1A', ch); break;
+            case 0x8d: this.log.debug('8D', ch); break;
+            case 0xad: this.log.debug('AD', ch); break;
             case 0xfe: this.#writeChar(documentWriter, 0x20); break; // non-breaking space
             default: 
-                console.warn('Unknown control char', ch);
+                this.log.warn('Unknown control char', ch);
         }
     }
 }
@@ -244,7 +309,7 @@ class LineFileReader {
     }
 
     readLine() {
-        let line = [];
+        const line = [];
         let prevCh = 0;
         let ch = this.readChar();
         while (ch !== 10 && ch !== 0) {
@@ -255,6 +320,7 @@ class LineFileReader {
         if (prevCh === 13) {
             line.pop();
         }
+        line.softEnd = ch === 10 && prevCh !== 13; // ended by LF alone
 
         return line;
     }
@@ -266,3 +332,4 @@ class LineFileReader {
     }
     
 }
+if (typeof module !== "undefined") module.exports = { NotT602Error, identifyForeignFormat, Charset, CharsetMode, CharsetTable, T602Reader, LineFileReader, FontStyle, LineHeight };

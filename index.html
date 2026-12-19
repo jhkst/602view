@@ -4,48 +4,233 @@
     <meta charset="UTF-8">
     <title>T602 File Viewer</title>
     <style>
+        body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; color: #20242b; }
+        #control { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 14px; background: #f7f8fa; border-bottom: 1px solid #d9dee6; }
+        #control select, #control button { font: inherit; }
+        body.dropping #content { outline: 3px dashed #2b5d8a; outline-offset: -10px; }
         #content {
-            font-family: 'IBM Plex Mono', 'Courier New', Courier, monospace;
-            width: 90ch;
-            height: 600px;
-            border: 1px solid #000;
+            width: auto;
+            height: calc(100vh - 52px);
             overflow: auto;
+            padding: 18px 12px 40px;
+            box-sizing: border-box;
+            background: #e6eaf0;
         }
     </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="602.css">
+    <link rel="manifest" href="602view.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#2b5d8a">
 </head>
 <body>
     <div id="control">
-    <input type="file" id="fileInput">
+    <select id="examples" title="Open an example document" hidden><option value="">Examples...</option></select>
+    <input type="file" id="fileInput" multiple title="Select the document (and optionally the pictures and the .DBF data file it uses)">
     <input type="radio" id="latin" name="charsetMode" value="latin" checked><label for="latin">Latin</label><input type="radio" id="cyrillic" name="charsetMode" value="cyrillic"><label for="cyrillic">Cyrillic</label>    
     <!-- <input type="radio" id="html" name="outputMode" value="html" checked> HTML <input type="radio" id="svg" name="outputMode" value="svg"> SVG -->
+    <label title="Use your own font file (TTF, OTF, WOFF, WOFF2; monospaced fonts keep the columns)">Font: <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2"></label><button id="fontReset" hidden title="Back to the font of the printer profile">&times;</button><span id="fontNote" style="color:#a15c00"></span>
+    <label title="Show only the pictures the original Text602 3.1 shows (black and white, 1 bit); the others stay a framed placeholder"><input type="checkbox" id="t602Pictures"> as Text602</label>
+    <label for="profile">Printer:</label> <select id="profile"></select>
     <button onclick="window.print()">Print</button>
     </div>
+    <div id="notice" hidden></div>
     <div id="content"></div>
     <script src="602reader.js"></script>
     <script src="602domWriter.js"></script>
+    <script src="602profiles.js"></script>
+    <script src="602images.js"></script>
+    <script src="602merge.js"></script>
     <script>
+        let lastBuffer = null;
+        const content = document.getElementById('content');
+        const profileSelect = document.getElementById('profile');
+        for (const p of T602Profiles.list()) {
+            const o = document.createElement('option');
+            o.value = p.id; o.textContent = p.name; o.title = p.description;
+            profileSelect.appendChild(o);
+        }
+        profileSelect.value = localStorage.getItem('t602profile') || T602Profiles.DEFAULT;
+
         document.getElementById('fileInput').addEventListener('change', handleFile, false);
 
-        function handleFile(event) {
-            var file = event.target.files[0];
-            var reader = new FileReader();
-            reader.onload = function (event) {
-                var arrayBuffer = event.target.result;
-                // get value of radio button of name="charsetMode"
-                const charsetModeValue = document.querySelector('input[name="charsetMode"]:checked').value;
-                const charsetMode = charsetModeValue === 'cyrillic' ? CharsetMode.CYRILLIC : CharsetMode.LATIN;
+        // Drag and drop: drop a document (and the pictures / the .DBF it uses) anywhere on the page. Directories are read too.
+        async function droppedFiles(dt) {
+            const out = [];
+            const walk = async entry => {
+                if (entry.isFile) out.push(await new Promise((ok, no) => entry.file(ok, no)));
+                else if (entry.isDirectory) {
+                    const reader = entry.createReader();
+                    for (let batch = await new Promise((ok, no) => reader.readEntries(ok, no)); batch.length; batch = await new Promise((ok, no) => reader.readEntries(ok, no))) {
+                        for (const e of batch) await walk(e);
+                    }
+                }
+            };
+            const entries = [...(dt.items || [])].map(i => i.kind === 'file' && i.webkitGetAsEntry ? i.webkitGetAsEntry() : null);
+            if (entries.length && entries.every(Boolean)) { for (const e of entries) await walk(e); return out; }
+            return [...dt.files];
+        }
+        for (const type of ['dragenter', 'dragover']) window.addEventListener(type, e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); document.body.classList.add('dropping'); } });
+        window.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });
+        window.addEventListener('drop', async e => {
+            document.body.classList.remove('dropping');
+            if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+            e.preventDefault();
+            await loadFiles(await droppedFiles(e.dataTransfer));
+        });
+        // Installed as an app (Chrome, Edge): a .602 / .t602 file opened from the file manager arrives here.
+        if ('launchQueue' in window) launchQueue.setConsumer(async params => {
+            if (params.files && params.files.length) await loadFiles(await Promise.all(params.files.map(h => h.getFile())));
+        });
+        profileSelect.addEventListener('change', () => { localStorage.setItem('t602profile', profileSelect.value); show(); });
+        document.querySelectorAll('input[name="charsetMode"]').forEach(r => r.addEventListener('change', show));
 
-                const documentWriter = new DOMWriter(document.getElementById('content'));
+        // A font file chosen by the user replaces the font of the printer profile (session only, nothing is uploaded).
+        let userFont = null; // { fontFamily, advance }
+        const fontNote = document.getElementById('fontNote');
+        const fontReset = document.getElementById('fontReset');
+        document.getElementById('fontFile').addEventListener('change', async e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const face = new FontFace('T602 user font', await file.arrayBuffer());
+                await face.load();
+                document.fonts.add(face);
+                // character width in em; a font that is not monospaced would move the columns
+                const ctx = document.createElement('canvas').getContext('2d');
+                ctx.font = '100px "T602 user font"';
+                const w = ch => ctx.measureText(ch).width / 100;
+                userFont = { fontFamily: '"T602 user font"', advance: w('0') };
+                const mono = Math.abs(w('i') - w('W')) < 0.02;
+                fontNote.textContent = mono ? '' : ' not monospaced: columns may not line up';
+                fontReset.hidden = false;
+                show();
+            } catch (err) {
+                fontNote.textContent = ' cannot use this font file: ' + err.message;
+                e.target.value = '';
+            }
+        });
+        fontReset.addEventListener('click', () => {
+            userFont = null; fontNote.textContent = ''; fontReset.hidden = true;
+            document.getElementById('fontFile').value = '';
+            show();
+        });
 
-                const t602Reader = new T602Reader(arrayBuffer);
+        // Several files may be chosen: the document plus pictures used by .PI lines (matched by file name).
+        // BMP/PNG/GIF/JPEG are shown by the browser; T602 TIF and PCX pictures are decoded by 602images.js.
+        let pictures = new Map();
+        let dataFiles = new Map();      // .DBF files by upper case name: forms with @DF are merged with them (602merge.js)
+        const DATA_EXT = /\.dbf$/i;
+        const IMAGE_EXT = /\.(bmp|png|gif|jpe?g|webp|tiff?|pcx|tga|dcx|wpg)$/i;
+
+        let lastFiles = null;
+        const t602Pictures = document.getElementById('t602Pictures');
+        t602Pictures.addEventListener('change', () => { if (lastFiles) loadFiles(lastFiles); });
+        async function pictureUrl(file) {
+            if (t602Pictures.checked) {                       // only what the original Text602 shows (602images.js t602Shows)
+                const why = T602Images.t602Shows(file.name, await file.arrayBuffer());
+                if (why) { console.info('Picture', file.name, 'is not shown:', why); return null; }
+            }
+            const faithful = t602Pictures.checked;
+            if (!T602Images.needsDecoder(file.name) && !(faithful && /\.bmp$/i.test(file.name))) return URL.createObjectURL(file);
+            try {
+                return await T602Images.toBlobUrl(T602Images.decode(file.name, await file.arrayBuffer(), { t602: faithful }));
+            } catch (e) {
+                console.warn('Picture', file.name, 'cannot be shown:', e.message);
+                return null; // the writer then shows the framed placeholder
+            }
+        }
+
+        async function handleFile(event) {
+            await loadFiles([...event.target.files]);
+        }
+
+        async function loadFiles(files) {
+            const doc = files.find(f => !IMAGE_EXT.test(f.name) && !DATA_EXT.test(f.name)) || files[0];
+            if (!doc) return;
+            lastFiles = files;
+            const buffer = await doc.arrayBuffer();
+            dataFiles = new Map(await Promise.all(files.filter(f => f !== doc && DATA_EXT.test(f.name)).map(async f => [f.name.toUpperCase(), await f.arrayBuffer()])));
+            const urls = await Promise.all(files.filter(f => f !== doc && !DATA_EXT.test(f.name)).map(async f => [f.name.toUpperCase(), await pictureUrl(f)]));
+            pictures.forEach(url => URL.revokeObjectURL(url));
+            pictures = new Map(urls.filter(([, url]) => url));
+            lastBuffer = buffer;
+            show();
+        }
+
+        // Examples and ?doc=path/to/file.602[&profile=a4-paper][&cyr=1]: the document is fetched from the server together with
+        // the pictures its .PI lines name (same directory). Not available when the page is opened from a file:// URL.
+        async function loadFromUrl(url) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(url + ': HTTP ' + res.status);
+            const name = decodeURIComponent(url.split('/').pop().split('?')[0]);
+            const bytes = await res.arrayBuffer();
+            const files = [new File([bytes], name)];
+            const dir = url.slice(0, url.lastIndexOf('/') + 1);
+            const wanted = new Set();
+            const text = new TextDecoder('latin1').decode(bytes);
+            for (const m of text.matchAll(/^\.PI\s+([^,\r\n]+)/gim)) wanted.add(m[1].trim());
+            const df = T602Merge.dataFileName(bytes);                 // a form: fetch the .DBF it merges with
+            if (df) wanted.add(df.split(/[\\/]/).pop());
+            for (const full of wanted) {
+                const pic = full.split(/[\\/]/).pop();               // a DOS path in the .PI line: the file name next to the document
+                for (const candidate of [pic, pic.toUpperCase(), pic.toLowerCase()]) {
+                    const r = await fetch(dir + encodeURIComponent(candidate)).catch(() => null);
+                    if (r && r.ok) { files.push(new File([await r.arrayBuffer()], pic)); break; }
+                }
+            }
+            await loadFiles(files);
+        }
+        const examples = document.getElementById('examples');
+        const lang = (navigator.language || 'en').startsWith('cs') ? 'cs' : 'en';
+        fetch('samples/tests/index.json').then(r => r.ok ? r.json() : Promise.reject()).then(list => {
+            for (const ex of list) {
+                const o = document.createElement('option');
+                o.value = 'samples/tests/' + ex.name + '.602'; o.textContent = ex.name + ' - ' + ex.title[lang];
+                o.dataset.cyr = ex.flags === '/r' ? '1' : '';
+                examples.appendChild(o);
+            }
+            examples.hidden = false;
+        }).catch(() => { /* no examples next to this page */ });
+        examples.addEventListener('change', () => {
+            const o = examples.selectedOptions[0];
+            if (!o || !o.value) return;
+            document.getElementById(o.dataset.cyr ? 'cyrillic' : 'latin').checked = true;
+            loadFromUrl(o.value).catch(e => alert(e.message));
+        });
+        {
+            const q = new URLSearchParams(location.search);
+            if (q.get('profile') && T602Profiles.list().some(p => p.id === q.get('profile'))) profileSelect.value = q.get('profile');
+            if (q.get('cyr') === '1') document.getElementById('cyrillic').checked = true;
+            if (q.get('t602pic') === '1') t602Pictures.checked = true;
+            if (q.get('doc')) loadFromUrl(q.get('doc')).catch(e => { content.textContent = e.message; });
+        }
+
+        // (re)render the loaded document with the chosen printer profile and charset mode
+        function show() {
+            if (!lastBuffer) return;
+            content.classList.remove('error');
+            const profile = T602Profiles.apply(content, profileSelect.value, userFont || undefined);
+            const charsetModeValue = document.querySelector('input[name="charsetMode"]:checked').value;
+            const charsetMode = charsetModeValue === 'cyrillic' ? CharsetMode.CYRILLIC : CharsetMode.LATIN;
+            const documentWriter = new DOMWriter(content, { charFilter: profile.stripDiacritics ? T602Profiles.plainChar : null, leftColumns: profile.leftColumns, pictureUrl: name => pictures.get(String(name).split(/[\\/]/).pop().toUpperCase()) || null });
+            const notice = document.getElementById('notice');
+            notice.hidden = true;
+            try {
+                let buffer = lastBuffer;
+                const dataName = T602Merge.dataFileName(buffer);
+                if (dataName) {                                  // a form of K602 / mail merge: one page per record
+                    const data = dataFiles.get(dataName.split(/[\\/]/).pop().toUpperCase());
+                    if (data) buffer = T602Merge.mergeForm(buffer, data);
+                    else { notice.textContent = 'This form takes its data from ' + dataName + '. Choose that file together with the document to see it merged.'; notice.hidden = false; }
+                }
+                const t602Reader = new T602Reader(buffer);
                 t602Reader.setCharsetMode(charsetMode);
                 t602Reader.render(documentWriter);
-            };
-            reader.readAsArrayBuffer(file);
+            } catch (e) {
+                if (!(e instanceof NotT602Error) && !/dBase/.test(e.message)) throw e;
+                content.textContent = e.message;      // e.g. a 602Text (OLE2) document under the .602 extension
+                content.classList.add('error');
+            }
         }
     </script>
 </body>

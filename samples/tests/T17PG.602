@@ -1,0 +1,26 @@
+@CT 0
+@PL 12
+@MT 3
+@MB 3
+@OP
+@LH 6
+P1 plain
+.pa
+P2 lowercase pa only
+.PA
+P3 unknown dot and at
+.XYZ foo
+@ZZ 5 x
+@ x
+@lh 6
+.PA
+P4 dot KP
+.KP
+.PA
+P5 at XX
+@XX
+.PA
+P6 at PG
+@PG
+.PA
+P7 plain after

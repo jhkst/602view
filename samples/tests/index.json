@@ -1,0 +1,164 @@
+[
+ {
+  "name": "T01KEYB",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Code page KEYBCS2 (Kamenicky)",
+   "cs": "Znaková sada KEYBCS2 (Kamenický)"
+  }
+ },
+ {
+  "name": "T02LAT2",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Code page Latin 2",
+   "cs": "Znaková sada Latin 2"
+  }
+ },
+ {
+  "name": "T03KOI8",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Code page KOI8-CS",
+   "cs": "Znaková sada KOI8-CS"
+  }
+ },
+ {
+  "name": "T04CYR",
+  "flags": "/r",
+  "pictures": false,
+  "title": {
+   "en": "Cyrillic mode (/r)",
+   "cs": "Azbuka (režim /r)"
+  }
+ },
+ {
+  "name": "T05STYLE",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Text styles",
+   "cs": "Styly písma"
+  }
+ },
+ {
+  "name": "T06PAGES",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Pages, header and footer",
+   "cs": "Stránkování, hlavička a patička"
+  }
+ },
+ {
+  "name": "T07AUTO",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Automatic page number",
+   "cs": "Automatické číslo strany"
+  }
+ },
+ {
+  "name": "T08OP",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "No page number (@OP)",
+   "cs": "Bez čísla strany (@OP)"
+  }
+ },
+ {
+  "name": "T09LH",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Line spacing (@LH)",
+   "cs": "Řádkování (@LH)"
+  }
+ },
+ {
+  "name": "T10CP",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Conditional page break (@CP)",
+   "cs": "Podmíněný zlom strany (@CP)"
+  }
+ },
+ {
+  "name": "T11MARG",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Margins (@LM @RM @PO)",
+   "cs": "Okraje (@LM @RM @PO)"
+  }
+ },
+ {
+  "name": "T12SPEC",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Tab, hard space, hyphen, soft line end",
+   "cs": "Tabulátor, pevná mezera, pomlčka, měkký konec řádku"
+  }
+ },
+ {
+  "name": "T13FONTS",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Elite, condensed, user fonts",
+   "cs": "Elite, zhuštěné a uživatelské fonty"
+  }
+ },
+ {
+  "name": "T14BOX",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Frames",
+   "cs": "Rámečky"
+  }
+ },
+ {
+  "name": "T16CMD",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Unknown and ignored commands",
+   "cs": "Neznámé a ignorované příkazy"
+  }
+ },
+ {
+  "name": "T15PICT",
+  "flags": "",
+  "pictures": true,
+  "title": {
+   "en": "Pictures (.PI)",
+   "cs": "Obrázky (.PI)"
+  }
+ },
+ {
+  "name": "T17PG",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Page numbers on again (@PG)",
+   "cs": "Číslo strany znovu zapnuto (@PG)"
+  }
+ },
+ {
+  "name": "T18MERGE",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Mail merge of a form with a .DBF (K602)",
+   "cs": "Sloučení formuláře s .DBF (K602)"
+  }
+ }
+]

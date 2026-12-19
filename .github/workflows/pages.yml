@@ -1,0 +1,38 @@
+# Publishes the site (landing page + viewer) to GitHub Pages when main changes.
+# One-time setting in the repository: Settings > Pages > Source: "GitHub Actions".
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm test
+      - run: node tools/build-site.js dist/site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/site
+          include-hidden-files: true       # .nojekyll (v4 and later leave dotfiles out by default)
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

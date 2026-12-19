@@ -1,0 +1,69 @@
+{
+  "name": "602view",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "lint": "eslint .",
+    "render-samples": "node tools/render-samples.js",
+    "check-render": "node tools/render-samples.js --check",
+    "pack-check": "npm pack --dry-run"
+  },
+  "version": "1.0.0",
+  "description": "Viewer and converter for documents of the DOS word processor Text602 (.602, .t602): browser, command line, printer profiles",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jhkst/602view.git"
+  },
+  "keywords": [
+    "text602",
+    "t602",
+    "602",
+    "software602",
+    "viewer",
+    "converter",
+    "dos",
+    "czech"
+  ],
+  "bin": {
+    "602view": "bin/602view.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.3.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./reader": "./602reader.js",
+    "./profiles": "./602profiles.js",
+    "./images": "./602images.js",
+    "./merge": "./602merge.js",
+    "./dom-writer": "./602domWriter.js",
+    "./minidom": "./602minidom.js",
+    "./layout": "./602layout.js",
+    "./pdf": "./602pdf.js",
+    "./svg": "./602svg.js",
+    "./raster": "./602raster.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "602*.js",
+    "602.css",
+    "index.html",
+    "bin/",
+    "fonts/",
+    "docs/INTEGRATION.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    "README.md",
+    "integration/"
+  ],
+  "author": "jhkst"
+}

@@ -1,0 +1,10 @@
+# libmagic fragment for Text602 (T602) documents of the DOS word processor from Software602.
+# The format has no real signature. The files written by the editor start with the line "@CT <n>" (character set); 86 of the 89
+# documents we know do. Documents without that line are not recognised, and a plain text file starting with "@CT " would be.
+# Use:   file -m integration/text602.magic document.602      or append it to ~/.magic and run   file -C -m ~/.magic
+0	string	@CT\040	Text602 (T602) document
+!:mime	application/x-t602
+!:ext	602/t602
+>4	string	0	\b, charset KEYBCS2
+>4	string	1	\b, charset Latin 2 (cp852)
+>4	string	2	\b, charset KOI8-CS

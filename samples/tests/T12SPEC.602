@@ -1,0 +1,23 @@
+@CT 0
+@PL 40
+@MT 3
+@MB 3
+@OP
+@LH 6
+Tabulator:	za tabulatorem	a znovu
+Pevna˛mezera mezi slovy
+Formato≠çvaci pomlcka uprostred slova (0xAD 0x8D bez konce radku)
+Zalamovaci pomlc≠ç
+ka na konci radku (0xAD 0x8D 0x0A)
+Mekkyç
+konec radku (0x8D 0x0A) uvnitr odstavce
+Uprostredçradku je 0x8D
+Tvrdy konec radku s 0x8Dç
+a dalsi radek (0x8D 0x0D 0x0A)
+
+.  Radek s teckou a mezerou
+...
+Prazdne radky nasleduji:
+
+
+Konec.

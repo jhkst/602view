@@ -1,0 +1,22 @@
+@CT 0
+@PL 30
+@MT 3
+@MB 3
+@OP
+@LH 6
+@DF T18MERGE.DBF
+a:[$(:NAME)   ]b
+b:[$(:NAME)]
+c:$(:NAME)
+d:[   $(NAME:)]
+e:[$(NAME:)   ]
+f:[$(:DESCR)]
+g:[$(:DESCR)         ]
+h:[$(:AMT)  ]
+i:[$(:DAT)   ]
+j:[$(:DAT)         ]
+k:[$(:OK)   ]
+m:[$(:NAME)$(:AMT)]
+n:[$(AMT:)]
+o:[$(DAT:)  ]
+end

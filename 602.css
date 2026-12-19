@@ -1,19 +1,30 @@
+/* IBM Plex Mono (SIL Open Font License 1.1, see fonts/LICENSE-IBM-Plex-OFL.txt) */
+@font-face { font-family: 'IBM Plex Mono'; src: url('fonts/IBMPlexMono-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('fonts/IBMPlexMono-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('fonts/IBMPlexMono-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('fonts/IBMPlexMono-BoldItalic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+
 
 
 
 
 .c602 {
     white-space: pre;
-    line-height: 1.15em;
-    font-family: 'IBM Plex Mono', 'Courier New', Courier, monospace;
+    line-height: var(--c602-line, 1.15em);   /* set per page by the printer profile (602profiles.js) */
 }
 
 .c602.page {
+    font-family: 'IBM Plex Mono', 'Courier New', Courier, monospace;
     background-color: #f0f0f0;
     border: 1px solid #ccc;
     padding: 10px;
-    margin: 10px;
+    margin: 10px auto;
+    /* A line wider than the page (wide or big type on a long line) is not wrapped by Text602: the paper simply ends there (measured on its printout).
+       Clipped on the sides only, so that high and big type may still reach above its line. */
+    overflow-x: clip;
 }
+
+.c602.running { color: var(--c602-running, inherit); }
 
 .c602.bold {
     font-weight: bold;
@@ -33,85 +44,110 @@
     transform: scale(2, 1);
 }
 
-.c602.highFont { /* twice as high as normal */
+/* High and big lines take TWO line slots in T602: the glyphs are doubled downwards, the baseline of the doubled text lies one line
+   below the baseline of a normal line (measured in a T602 printout) and the line above is not touched. Scaling about a point on the
+   baseline of the previous line does exactly that: P = -d with d = distance from the baseline to the bottom of the line box
+   = (line + descent - ascent) / 2 = line / 2 + k * 1em, k = (descent - ascent) / 2 of the font (--c602-k, about -0.375 for Plex Mono). */
+.c602.wideFont { /* twice as wide as normal */
     display: inline-block;
     transform-origin: left center;
+    transform: scale(2, 1);
+}
+
+.c602.highFont { /* twice as high as normal */
+    display: inline-block;
+    transform-origin: 0 calc(-1 * (var(--c602-line, 1.3em) / 2 + var(--c602-k, -0.375) * 1em));
     transform: scale(1, 2);
 }
 
 .c602.bigFont { /* twice as wide and twice as high as normal */
     display: inline-block;
-    transform-origin: left center;
+    transform-origin: 0 calc(-1 * (var(--c602-line, 1.3em) / 2 + var(--c602-k, -0.375) * 1em));
     transform: scale(2, 2);
 }
 
+.c602.picture { /* .PI picture: height in lines, width in columns */
+    display: inline-block;
+    vertical-align: top;
+    position: relative;
+    box-sizing: border-box;
+    width: calc(var(--pic-w, 20) * 1ch);
+    height: calc(var(--pic-h, 5) * var(--c602-line, 1.15em));
+    overflow: hidden;
+    white-space: normal;
+}
+.c602.picture.placeholder { /* the picture file is not available: show where it would be */
+    border: 1px dashed currentColor;
+    opacity: .85;
+}
+.c602.picture img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; background: #fff;   /* stretched to rows x columns, as Text602 does */
+}
+.c602.picture .pictureLabel { position: absolute; left: 3px; top: 1px; font-size: .6em; line-height: 1.2; opacity: .7; }
+.c602.picture img ~ .pictureLabel { display: none; }
+/* a picture turned by 90 or 270 degrees swaps width and height, so it still fits into the box */
+.c602.picture img.rot90, .c602.picture img.rot270 {
+    inset: auto; left: 50%; top: 50%;
+    width: calc(var(--pic-h, 5) * var(--c602-line, 1.15em)); height: calc(var(--pic-w, 20) * 1ch);
+}
+
+/* Indexes sit on a fixed grid like everything else: they are shifted by 0.40 / 0.20 of the line font (the native PDF, SVG and PNG writers use the same
+   numbers) and have no line height of their own, so they never make a line taller and never push the following lines down. */
 .c602.upperIndex {
-    vertical-align: super;
+    vertical-align: 0.6667em;
+    line-height: 0;
     letter-spacing: 0.4em;
     font-size: 0.6em;
 }
 
 .c602.lowerIndex {
-    vertical-align: sub;
+    vertical-align: -0.3333em;
+    line-height: 0;
     letter-spacing: 0.4em;
     font-size: 0.6em;
 }
 
 .c602.lineHeight6 {
-    line-height: 1.15em;
+    line-height: var(--c602-line, 1.15em);
 }
 
 .c602.lineHeight4 {
-    line-height: 1.725em;
+    line-height: calc(var(--c602-line, 1.15em) * 1.5);
 }
 
 .c602.lineHeight3 {
-    line-height: 2.3em;
+    line-height: calc(var(--c602-line, 1.15em) * 2);
 }
 
+/* Printing: one T602 page = one A4 sheet. The printer profile (602profiles.js) adds the metrics
+   (font size / line height from cpi and lpi, shrunk when a page has more lines than fit). */
 @media print {
-    @page {
-        margin: 0;
-        padding: 0;
-    }
-
-    body * {
-        display: none
-    }
-    #content {
-        display: revert !important;
-        height: 100%;
-        border: 0;
-    }
-    .c602.page, .c602.page * {
-        display: revert !important;
-    }
-
+    @page { size: A4; margin: 0; }
+    html, body { margin: 0; padding: 0; background: #fff; }
+    #control { display: none !important; }
+    #content { height: auto !important; overflow: visible !important; padding: 0 !important; background: none !important; border: 0 !important; }
 
     .c602.page {
-        page-break-before: always;
-        break-after: page;
-        background-color: white;
-        border: 0px;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        width: 210mm !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+        height: 297mm;
         overflow: hidden;
-        padding: 0;
-        margin: 0;
+        break-after: page;
         break-inside: avoid;
-
-        /* A4
-        width: 210mm;
-        height: 297mm; */
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
-
-    .c602.wideFont {
-        display: inline-block !important;
-    }
-
-    .c602.highFont {
-        display: inline-block !important;
-    }
-
-    .c602.bigFont {
-        display: inline-block !important;
-    }
+    .c602.page:last-child { break-after: auto; }
 }
+
+/* a file that is not a Text602 text file (for example a 602Text document under the same extension) */
+#content.error, .error#content { max-width: 40em; margin: 2em auto; padding: 1em 1.2em; background: #fff4f2; border: 1px solid #e3a59b; border-radius: 6px; color: #7a1f12; font: 15px/1.5 system-ui, sans-serif; white-space: normal; }
+
+#notice { max-width: 60em; margin: .6em auto; padding: .5em .9em; background: #fff9e5; border: 1px solid #e0c97a; border-radius: 6px; color: #5b4a00; font: 14px/1.4 system-ui, sans-serif; }
+#notice[hidden] { display: none; }
+@media print { #notice { display: none; } }

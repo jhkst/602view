@@ -1,0 +1,7 @@
+#!/bin/sh
+# Opens a Text602 document in the browser: converts it to a self-contained HTML page (Node.js and the 602view package needed)
+# and shows it with the default browser. Put it on PATH (e.g. ~/.local/bin) for the .desktop file.
+set -e
+out="${TMPDIR:-/tmp}/602view-$$.html"
+"$(dirname "$(readlink -f "$0")")/../bin/602view.js" -f html -o "$out" "$1"
+xdg-open "$out"

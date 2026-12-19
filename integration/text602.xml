@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- shared-mime-info already knows application/x-t602 (glob *.602, magic "@CT 0/1/2"). This file only adds what is missing:
+     the *.t602 extension, the relation to plain text and a Czech name.
+     Install to ~/.local/share/mime/packages/ and run   update-mime-database ~/.local/share/mime -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-t602">
+    <comment xml:lang="cs">Dokument Text602 (T602)</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.t602"/>
+  </mime-type>
+</mime-info>

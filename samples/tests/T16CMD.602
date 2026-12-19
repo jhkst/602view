@@ -1,0 +1,27 @@
+@CT 0
+@PL 24
+@MT 3
+@MB 3
+@OP
+@LH 6
+Line A before
+.XYZ unknown dot command
+Line B
+@ZZ 5 unknown at command
+Line C
+@ x not a command
+Line D
+. text with dot space
+Line E
+...
+Line F
+.pa
+Line G after lowercase pa
+@lh 6
+Line H
+.KP
+Line I
+@PG
+Line J
+@XX
+Line K

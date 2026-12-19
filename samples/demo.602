@@ -1,0 +1,27 @@
+@CT 0
+@LM 1
+@RM 65
+@PL 40
+@MT 3
+@MB 3
+@PN 1
+@LH 6
+@HE 602view demo - strana #
+Ukazka textu v T602: €‡‘Ÿ¤¦ (Ccèz°­)
+
+Normalni text, tucny, kurziva, podtrzeny, siroky, vysoky, velky.
+Horni index a dolni index, elite 12 cpi a zhusteny 17 cpi text.
+
+Uzivatelske fonty (vyznam podle tiskarny):
+UZV 1  UZV 2  UZV 3  UZV 4  UZV 5  UZV 6
+
+Ramecek: ÚÄÄÄÄÄ¿
+         ³ ahoj ³
+         ÀÄÄÄÄÄÙ
+
+  ÚÄÄÄÄÄÄÄÄÄÄÂÄÄÄÄÄÄÄÄÄÄ¿
+  ³ Polozka  ³  Cena    ³
+  ÃÄÄÄÄÄÄÄÄÄÄÅÄÄÄÄÄÄÄÄÄÄ´
+  ³ Chleba   ³   35 Kc  ³
+  ³ Mleko    ³   22 Kc  ³
+  ÀÄÄÄÄÄÄÄÄÄÄÁÄÄÄÄÄÄÄÄÄÄÙ
