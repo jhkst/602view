@@ -72,6 +72,13 @@ function identifyForeignFormat(arrayBuffer) {
     return f ? { kind: f.kind, what: f.what } : null;
 }
 
+// Text602 ends the document at the first 1A (the DOS end of file mark): nothing behind it is printed, not even the rest of its line
+// (measured in Text602 3.1 by printing a 1A in the middle of a line and on a line of its own).
+function cutAtEofMark(arrayBuffer) {
+    const end = new Uint8Array(arrayBuffer).indexOf(0x1a);
+    return end < 0 ? arrayBuffer : arrayBuffer.slice(0, end);
+}
+
 // Description: 602Reader class to read and render 602 files
 class T602Reader {
 
@@ -81,7 +88,7 @@ class T602Reader {
     constructor(arrayBuffer) {
         const foreign = identifyForeignFormat(arrayBuffer);
         if (foreign) throw new NotT602Error(foreign.kind, foreign.what);
-        this.lineFileReader = new LineFileReader(arrayBuffer);
+        this.lineFileReader = new LineFileReader(cutAtEofMark(arrayBuffer));
         this.charsetMode = CharsetMode.LATIN;
         this.charsetTable = Charset.KEYBCS2;
     }
@@ -208,16 +215,24 @@ class T602Reader {
 
     // .PI file,height,width,leftMargin[,rotation][,i]   (the line T602 inserts from Dokument > Obrazek; verified in T602 3.1:
     // height in lines, width and left margin in columns, rotation 0/90/180/270, "i" = inverse)
+    // Text602 refuses a .PI line with fewer than 4 parameters or a height, width or left margin that is not a number ("Chybný příkaz pro
+    // vložení obrázku .PI") and stops printing; a height or width of 0 stops it too (or crashes it). A viewer goes on: such a line shows
+    // no picture and is reported to the log. A rotation other than 90, 180 or 270 is taken as 0, as Text602 does.
     #cmdPicture(params, documentWriter) {
         const p = params.map(x => x.trim());
-        const num = (v, d) => { const n = parseInt(v, 10); return Number.isNaN(n) ? d : n; };
+        const count = v => /^\d+$/.test(v) ? parseInt(v, 10) : NaN;
+        const [height, width, left] = [count(p[1]), count(p[2]), count(p[3])];
+        if (p.length < 4 || !(height > 0) || !(width > 0) || Number.isNaN(left)) {
+            this.log.warn('Invalid .PI command, no picture: .PI ' + params.join(','));
+            return;
+        }
         const rest = p.slice(4).map(x => x.toLowerCase());
         const rotation = rest.map(x => parseInt(x, 10)).find(n => [90, 180, 270].includes(n)) || 0;
         const picture = {
             file: p[0] || '',
-            height: Math.max(0, num(p[1], 5)),
-            width: Math.max(0, num(p[2], 20)),
-            left: Math.max(0, num(p[3], 0)),
+            height,
+            width,
+            left,
             rotation,
             inverse: rest.includes('i'),
         };
@@ -229,6 +244,8 @@ class T602Reader {
             return ' ';
         } else if (ch < 127) {
             return String.fromCharCode(ch);
+        } else if (ch === 127) {
+            return ' ';             // measured in Text602 3.1: 7F prints as a blank (the editor draws a house)
         } else {
             return CharsetTable[charsetMode][charsetTable][ch - 127];
         }
@@ -283,7 +300,6 @@ class T602Reader {
                 break;
 
             case 0x09: documentWriter.writeTab(); break;
-            case 0x1a: this.log.debug('1A', ch); break;
             case 0x8d: this.log.debug('8D', ch); break;
             case 0xad: this.log.debug('AD', ch); break;
             case 0xfe: this.#writeChar(documentWriter, 0x20); break; // non-breaking space
@@ -308,19 +324,20 @@ class LineFileReader {
         }
     }
 
+    // A line ends at LF or at the end of the file; a 00 byte is an ordinary (unprinted) character of the line.
     readLine() {
         const line = [];
-        let prevCh = 0;
-        let ch = this.readChar();
-        while (ch !== 10 && ch !== 0) {
+        let prevCh = 0, ended = false;
+        while (this.dataViewPos < this.dataView.byteLength) {
+            const ch = this.dataView.getUint8(this.dataViewPos++);
+            if (ch === 10) { ended = true; break; }
             line.push(ch);
             prevCh = ch;
-            ch = this.readChar();
         }
         if (prevCh === 13) {
             line.pop();
         }
-        line.softEnd = ch === 10 && prevCh !== 13; // ended by LF alone
+        line.softEnd = ended && prevCh !== 13; // ended by LF alone
 
         return line;
     }

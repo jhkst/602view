@@ -38,7 +38,7 @@ nebo je převede z příkazové řádky na text, HTML, PDF, SVG a PNG (bez prohl
 Links such as `index.html?doc=samples/tests/T05STYLE.602&cyr=1&profile=a4-paper` open a document straight away (needs a web server; the
 pictures named in the document are fetched from the same folder).
 
-What you see is what Text602 *printed*: the editor-only things (end of line marks, ruler, menus, screen font) are not drawn.
+What you see is what Text602 *printed*: the editor-only things (end of line marks, ruler, menus, screen font) are not drawn. Every page is drawn as an A4 sheet (a page with more lines than the sheet takes is squeezed, as in print); the `editor` profile shows the window of the editor instead.
 
 ## Command line
 `bin/602view.js` runs the same reader and page builder as the viewer, without a browser (`npm link` or `npm install -g .` installs it as `602view`).

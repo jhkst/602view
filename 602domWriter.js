@@ -83,6 +83,7 @@ class DOMWriter {
         }
 
         const pageTag = this.doc.createElement('div');
+        this.pagesMade = (this.pagesMade || 0) + 1;
         this.currentPageNumber = this.firstPageNumber++;
         pageTag.setAttribute('title', 'Page ' + this.currentPageNumber);
         pageTag.style.setProperty('--c602-lines', String(this.pageLength)); // used by the print rules of the profile
@@ -152,6 +153,7 @@ class DOMWriter {
     }
 
     endDocument() {
+        if (!this.pagesMade) this.newPage();            // a document without any text (settings only) is one empty page, not nothing
         if (this.currentPageTag) {
             this.#closePage();
         }

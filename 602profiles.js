@@ -4,7 +4,8 @@
 //
 // Profile fields:
 //   id, name, description, source     - metadata
-//   page   {widthMm, color, border, shadow, paddingMm|padding, topMm}   - widthMm null = fluid
+//   page   {widthMm, color, border, shadow, paddingMm|padding, topMm, maxCh, noSheet}   - widthMm null = fluid (maxCh columns wide); on the screen the page
+//          has the proportions of an A4 sheet unless noSheet is set
 //   font   {family, sizePx, lineHeight}   (fluid)   or   {family, cpi, lpi}   (physical: 1 ch = 25.4/cpi mm)
 //   ink, desk                         - text colour, background behind the pages
 //   effect {textShadow, filter}       - e.g. dot matrix look
@@ -34,7 +35,7 @@ const T602Profiles = (() => {
         {
             id: 'editor', name: 'T602 editor (screen)', source: 'observed in T602 3.1',
             description: 'Looks like the text window of the original editor: bold text on an 8 x 15 pixel grid, black on white, text at the left edge. (Editor-only marks such as the end of line sign are deliberately not drawn.)',
-            page: { widthMm: null, color: '#ffffff', border: '1px solid #000', shadow: 'none', padding: '3px 4px', topMm: 0, maxCh: 80 },
+            page: { widthMm: null, color: '#ffffff', border: '1px solid #000', shadow: 'none', padding: '3px 4px', topMm: 0, maxCh: 80, noSheet: true },
             font: { family: MONO, sizePx: 13.333, lineHeight: 15 / 13.333, weight: 700 },
             ink: '#000', desk: '#0a7d7d',
             leftColumns: 0, // the editor has no print margin
@@ -138,14 +139,41 @@ const T602Profiles = (() => {
     // Printing always uses true paper metrics: the profile's own cpi/lpi, or 10 cpi / 6 lpi for the screen profile.
     // The line height shrinks when a page has more lines than fit between the top offset and the bottom of the sheet.
     const SHEET_MM = 297, BOTTOM_MM = 6;
-    function printCss(p, scope, userScale = 1) {
+    // The line height and the font size that make `--c602-lines` lines fit on an A4 sheet (a page with more lines than the sheet takes is squeezed).
+    function fitDecl(p, userScale = 1) {
         const cpi = p.font.cpi || 10, lpi = p.font.lpi || 6;
         const sizeMm = 25.4 / cpi / PLEX_ADVANCE * userScale, lineMm = 25.4 / lpi;
         const topMm = p.page.topMm || 8;
         const avail = SHEET_MM - topMm - BOTTOM_MM;
         const ratio = (sizeMm / lineMm).toFixed(4);
-        return `@media print{${scope} .c602.page{--c602-lh:min(${lineMm.toFixed(4)}mm,calc(${avail}mm / var(--c602-lines,${Math.floor(avail / lineMm)})));` +
-            `font-size:calc(var(--c602-lh) * ${ratio});line-height:var(--c602-lh);--c602-line:var(--c602-lh);padding:${topMm}mm 0 0 !important;` +
+        return `--c602-lh:min(${lineMm.toFixed(4)}mm,calc(${avail}mm / var(--c602-lines,${Math.floor(avail / lineMm)})));` +
+            `font-size:calc(var(--c602-lh) * ${ratio});line-height:var(--c602-lh);--c602-line:var(--c602-lh);`;
+    }
+
+    // padding: top, right, bottom, left of a CSS shorthand
+    function padParts(s) {
+        const v = String(s || '0').trim().split(/\s+/);
+        const t = v[0], r = v[1] === undefined ? t : v[1], b = v[2] === undefined ? t : v[2], l = v[3] === undefined ? r : v[3];
+        return { t, r, b, l };
+    }
+
+    // On the screen a page is a sheet of paper in A4 proportions, whatever its number of lines: a physical profile is 210 mm wide and
+    // gets the height of 297 mm; a fluid one (clean) is as wide as its columns plus its padding, and gets the A4 height of that width.
+    // Not for the profile that shows the window of the editor (`page.noSheet`).
+    function sheetCss(p, page, line, userScale) {
+        const pg = p.page;
+        if (pg.noSheet) return '';
+        if (pg.widthMm) return `${page}{aspect-ratio:210 / 297;${fitDecl(p, userScale)}}`;
+        if (!pg.maxCh) return '';
+        const pd = padParts(pg.padding);
+        const w = `(${pg.maxCh}ch + ${pd.l} + ${pd.r})`;
+        return `${page}{box-sizing:border-box;width:calc${w};aspect-ratio:210 / 297;` +
+            `--c602-line:min(${line},calc((${w} * ${(SHEET_MM / 210).toFixed(5)} - ${pd.t} - ${pd.b}) / var(--c602-lines,66)));line-height:var(--c602-line);}`;
+    }
+
+    function printCss(p, scope, userScale = 1) {
+        const topMm = p.page.topMm || 8;
+        return `@media print{${scope} .c602.page{${fitDecl(p, userScale)}padding:${topMm}mm 0 0 !important;` +
             `background:${p.page.color === '#ffffff' ? '#fff' : p.page.color};color:${p.ink};${p.effect && p.effect.textShadow ? '' : ''}}` +
             `${scope} .c602.running{color:inherit;}}`;
     }
@@ -172,6 +200,8 @@ const T602Profiles = (() => {
         out.push(`${page}{font-family:${f.family};font-size:${size};${f.weight ? `font-weight:${f.weight};` : ''}--c602-line:${line};line-height:${line};color:${p.ink};` +
             `background:${pg.color};border:${pg.border};box-shadow:${pg.shadow};padding:${pad};box-sizing:border-box;` +
             (pg.widthMm ? `width:${pg.widthMm}mm;` : '') + (pg.maxCh ? `box-sizing:content-box;width:${pg.maxCh}ch;max-width:calc(100% - 88px);` : '') + (pg.radius ? `border-radius:${pg.radius};` : '') + (p.running ? `--c602-running:${p.running};` : '') + (p.effect && p.effect.textShadow ? `text-shadow:${p.effect.textShadow};` : '') + `}`);
+        const sheet = sheetCss(p, page, line, userScale);
+        if (sheet) out.push(sheet);
         out.push(printCss(p, scope, userScale));
         if (p.extraCss) out.push(p.extraCss.replace(/\.c602/g, `${scope} .c602`));
         for (const st of Object.keys(NEUTRAL)) {

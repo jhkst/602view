@@ -6,7 +6,8 @@ the program was followed. The measurements the tests rely on are stored as hashe
 
 ## File
 
-* Plain bytes in a DOS code page, lines end with `0D 0A`. A soft line end (a line the editor wrapped) is `8D 0A`; the file may end with `1A`.
+* Plain bytes in a DOS code page, lines end with `0D 0A`. A soft line end (a line the editor wrapped) is `8D 0A`.
+* `1A` (the DOS end of file mark, written at the end of every file the editor saves) ends the document: **nothing behind the first `1A` is printed, not even the rest of its line**.
 * There is no magic number. The editor writes the settings lines first (`@CT n` is the first one), then the text.
 * A line that starts with `@` is a command, a line that starts with `.` is a dot command.
 * A file that is not Text602 but has the same extension is recognised and refused with a message: a **602Text** document of the 602Pro / 602PC SUITE
@@ -49,6 +50,8 @@ The glyph of every byte 0x80-0xFF was compared with the tables in all six modes 
   (`ĺ` in KEYBCS2); `AD 8D` there prints `-` and that character. A lone `AD` prints as its table character.
 * Tab: the editor shows 6 columns and ignores the ruler stops of `@TB`; the 9-pin Epson driver prints nothing. 602view shows 6 columns. Documents made by the editor
   contain no `09` (the Tab key inserts blanks).
+* The other bytes below 0x20 that the editor does not write (`00`, `05`-`08`, `0B`, `0C`, `0E`, `1B`, `1C`, `1E`, `1F`) are not printed, not even as a blank; the editor draws symbols for them.
+  `7F` prints as a blank (the editor draws a house).
 * A style toggle that is never closed stays on for the following lines.
 
 ## Commands
@@ -92,7 +95,11 @@ The glyph of every byte 0x80-0xFF was compared with the tables in all six modes 
 ## Pictures
 
 `.PI file,rows,cols,left[,rot][,i]`, inserted by the editor from *Dokument > Obrázek*: height in lines, width and left margin in columns, optional rotation 0 / 90 / 180 / 270
-and `i` for inverse. A `.PI` with three parameters is rejected ("Chybný příkaz pro vložení obrázku .PI").
+and `i` for inverse. A rotation other than 90, 180 or 270 is taken as 0.
+
+Text602 refuses an invalid `.PI` line and **stops printing there**: fewer than four parameters, or a height, width or left margin that is not a number, gives the message
+"Chybný příkaz pro vložení obrázku .PI"; a missing picture file gives "Soubor nebyl nalezen"; a height of 0 stops it silently and a width of 0 crashes it ("integer divide by 0").
+602view goes on with the rest of the document: such a line shows no picture, takes no room, and is reported to the log (a picture file that is not found is a framed placeholder with its name).
 
 * The picture replaces the `.PI` line and takes `rows` lines: the next text line is `rows + 1` lines below the previous one. The left margin is in columns (10 columns = 150 px at 10 cpi).
 * The editor **stretches the picture to rows x columns** (the aspect ratio is not kept); a rotation by 90 turns the stretched picture. 602view draws it the same way.

@@ -144,3 +144,19 @@ test('a line wider than the page is clipped at the paper edge on the screen, as 
   assert.doesNotMatch(rule, /overflow(-y)?:\s*hidden/, 'high and big type may reach above its line');
   assert.match(css, /@media print[\s\S]*\.c602\.page[\s\S]*overflow:\s*hidden/, 'on paper the page is clipped on every side');
 });
+
+// On the screen a page is a sheet in A4 proportions, whatever its number of lines (the editor profile shows the window of the editor, not paper).
+test('every paper profile gives the page the proportions of an A4 sheet on the screen; the editor profile does not', () => {
+  for (const { id } of P.list()) {
+    const p = P.get(id);
+    const css = P.css(p, '#o');
+    const screen = css.split('@media print')[0];
+    if (p.page.noSheet) { assert.ok(!/aspect-ratio/.test(css), p.id); continue; }
+    assert.match(screen, /aspect-ratio:210 \/ 297/, p.id);
+    assert.ok(!/aspect-ratio/.test(css.slice(css.indexOf('@media print'))), 'the print rule has its own sheet: ' + p.id);
+    // a page with more lines than the sheet takes is squeezed on the screen as it is in print
+    assert.match(screen, /--c602-line:(min\(|var\(--c602-lh\))/, p.id);
+  }
+  assert.ok(P.get('clean').page.maxCh && !P.get('clean').page.noSheet);
+  assert.ok(P.get('editor').page.noSheet);
+});

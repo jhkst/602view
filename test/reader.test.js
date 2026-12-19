@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { render, toBuf } = require('./helpers');
-const { FontStyle } = require('../602reader.js');
+const { render, toBuf, RecordingWriter } = require('./helpers');
+const { FontStyle, T602Reader } = require('../602reader.js');
 
 const styles = w => w.calls.filter(c => c[0] === 'style').map(c => c[1]);
 const cmds = (w, n) => w.calls.filter(c => c[0] === n);
@@ -101,6 +101,50 @@ test('.PI parses file, height, width, left margin, rotation and inverse (format 
     { file: 'B.PCX', height: 2, width: 8, left: 0, rotation: 0, inverse: true },
     { file: 'X.TIF', height: 4, width: 10, left: 1, rotation: 0, inverse: false },
   ]);
+});
+
+// ---- invalid .PI lines (T602 3.1: "Chybný příkaz pro vložení obrázku .PI" and printing stops; the viewer shows no picture and goes on)
+test('an invalid .PI line shows no picture and is not printed; the following text is not moved', () => {
+  const warned = [];
+  const pics = src => {
+    const w = RecordingWriter.make(); const r = new T602Reader(toBuf(src));
+    r.log = { warn: m => warned.push(m), debug() {}, info() {}, log() {} };
+    r.render(w);
+    return w;
+  };
+  for (const bad of ['.PI X.TIF,5,20', '.PI X.TIF,abc,20,0', '.PI X.TIF,5,20,x', '.PI X.TIF,0,20,0', '.PI X.TIF,5,0,0', '.PI X.TIF,5,-3,0', '.PI X.TIF', '.PI']) {
+    const w = pics('before\n' + bad + '\nafter\n');
+    assert.strictEqual(w.calls.filter(c => c[0] === 'writePicture').length, 0, bad);
+    assert.strictEqual(w.text, '\nbefore\nafter', bad);
+  }
+  assert.strictEqual(warned.length, 8);
+  assert.match(warned[0], /Invalid \.PI command/);
+});
+
+test('a rotation Text602 does not know is taken as 0, a valid .PI is drawn', () => {
+  const pic = src => render(src).calls.filter(c => c[0] === 'writePicture').map(c => c[1]);
+  assert.deepStrictEqual(pic('.PI X.TIF,5,20,0,45\n').map(x => x.rotation), [0]);
+  assert.deepStrictEqual(pic('.PI X.TIF,3,20,0\n').map(x => x.height), [3]);
+  assert.deepStrictEqual(pic('.PI X.TIF, 3, 20, 0\n').map(x => x.height), [3]);
+});
+
+// ---- control bytes the editor never writes (measured in T602 3.1: they are not printed, not even as a blank; 7F prints as a blank)
+test('control bytes 00 05-08 0B 0C 0E 1B 1C 1E 1F print nothing and do not break the line; 7F is a blank', () => {
+  for (const b of [0x00, 0x05, 0x06, 0x07, 0x08, 0x0b, 0x0c, 0x0e, 0x1b, 0x1c, 0x1e, 0x1f]) {
+    const w = RecordingWriter.make(); const r = new T602Reader(toBuf(Buffer.concat([Buffer.from('aa'), Buffer.from([b]), Buffer.from('bb end\r\nnext\r\n')])));
+    r.log = { warn() {}, debug() {}, info() {}, log() {} };
+    r.render(w);
+    assert.strictEqual(w.text, '\naabb end\nnext', 'byte ' + b.toString(16));
+  }
+  assert.strictEqual(render('aa\x7fbb').text, '\naa bb');
+});
+
+// ---- 1A ends the document (measured in T602 3.1: nothing behind it is printed, not even the rest of the line)
+test('1A ends the document: the rest of the line and every following line are dropped', () => {
+  assert.strictEqual(render('before\r\nmid\x1adle\r\nafter\r\n').text, '\nbefore\nmid');
+  assert.strictEqual(render('before\r\n\x1a\r\nafter1\r\nafter2\r\n').text, '\nbefore');
+  assert.strictEqual(render('before\r\none\x1atwo three\r\nafter\r\n').text, '\nbefore\none');
+  assert.strictEqual(render('before\r\nlast\r\n\x1a').text, render('before\r\nlast\r\n').text);   // the usual end mark of a file changes nothing
 });
 
 // ---- 0x8D (T602 3.1, verified by printing samples/tests/T12SPEC.602 with the original)

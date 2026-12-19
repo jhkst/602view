@@ -16,6 +16,12 @@ function renderDom(s) {
   return el;
 }
 
+test('a document without any text (settings only, empty, or only a 1A) is one empty page, not nothing', () => {
+  for (const src of ['', '@CT 0\r\n@PL 20\r\n@OP \r\n', '@CT 0\r\n@OP \r\n\x1a', '\x1a']) {
+    assert.strictEqual(renderDom(src).querySelectorAll('.page').length, 1, JSON.stringify(src));
+  }
+});
+
 test('tab writes 6 columns', () => {
   const el = renderDom('a\tb');
   assert.ok(el.textContent.includes('a      b'));
