@@ -42,6 +42,7 @@ class DOMWriter {
         this.lineOpen = false;
         this.lineTall = false;
         this.curLineSpacing = 1;
+        this.prevSpacing = 1;   // the gap behind the line above the current one, in lines
         this.currentPageNumber = 0;
     }
 
@@ -94,7 +95,8 @@ class DOMWriter {
         this.currentPageTag = pageTag;
         this.currentClasses = []; //???
         this.pageLinesCounter = 0;
-        this.tallExtra = 0;   // second slots of high/big lines: the page is that much taller, but they do not count against @PL (see newLine)
+        this.tallExtra = 0;   // what high/big lines add to the paper: the page is that much taller, but they do not count against @PL (see writeChar)
+        this.prevSpacing = 1;
         this.lineOpen = true;
         this.lineTall = false;
 
@@ -126,14 +128,14 @@ class DOMWriter {
     }
 
     // append a <br> + left margin to the current page and advance the open line
-    #lineBreak(spacing, physicalOnly = false) {
+    #lineBreak(spacing) {
         let tag = this.currentTag;
         if (tag.tagName === 'SPAN') {
             tag = tag.parentElement;
         }
         tag.appendChild(this.doc.createElement('br'));
         tag.appendChild(this.doc.createTextNode(this.#leftMarginSpaces()));
-        if (physicalOnly) this.tallExtra += spacing; else this.pageLinesCounter += spacing;
+        this.pageLinesCounter += spacing;
     }
 
     #closePage() {
@@ -205,6 +207,7 @@ class DOMWriter {
         } else {
             const span = this.doc.createElement('span');
             span.className = [this.allTagClass, this.currentClasses, className].join(' ');
+            if ((className === 'highFont' || className === 'bigFont') && this.#tallUp() > 0) span.style.setProperty('--c602-up', String(this.#tallUp()));
             this.currentTag.appendChild(span);
             this.currentTag = span;
         }
@@ -231,7 +234,8 @@ class DOMWriter {
         // if it's wide or big font add 2 spaces
         const classNames = this.currentTag.className.split(' ');
         if (classNames.includes('highFont') || classNames.includes('bigFont')) {
-            this.lineTall = true; // original T602: such a line takes the height of two lines
+            if (!this.lineTall) this.#markTall();
+            this.lineTall = true;
         }
         if (classNames.includes('wideFont') || classNames.includes('bigFont')) {
             this.charOnLineCounter += 2;
@@ -267,10 +271,7 @@ class DOMWriter {
             return;
         }
         const sp = this.curLineSpacing;
-        if (this.lineTall) { // previous line was high/big: its glyphs use a second line of paper, but T602 counts it as ONE line against @PL
-            this.lineTall = false;  // (measured: a page of high lines holds as many lines as a page of normal ones, the paper runs on past the page)
-            this.#lineBreak(sp, true);
-        }
+        this.lineTall = false;
         this.#advance(sp);
     }
 
@@ -345,6 +346,7 @@ class DOMWriter {
             return true;
         }
         this.#lineBreak(spacing);
+        this.prevSpacing = spacing;
         this.curLineSpacing = this.#lineSpacing();
         this.#markLine();
         return false;
@@ -364,8 +366,24 @@ class DOMWriter {
         let tag = this.currentTag;
         if (tag.tagName === 'SPAN') tag = tag.parentElement;
         const span = this.doc.createElement('span');
-        span.className = [this.allTagClass, 'lineHeight' + this.lineHeight].join(' ');
+        span.className = [this.allTagClass, 'lineHeight' + this.lineHeight, 'lineMark'].join(' ');
+        span.style.setProperty('--c602-box', String(this.#lineSpacing()));
         tag.appendChild(span);
+    }
+
+    // High and big text (T602, measured with X_LHC): the baseline of such a line is max(gap of the line above, 2) lines below the baseline above, and the next
+    // line is the gap of the line itself below it. The doubled glyphs are drawn one line below a normal baseline (the transform of .highFont), so after a gap of 1.5 or
+    // 2 lines they are drawn `up` lines higher, and the line is `extra` = 1 - up lines taller than its gap (the paper that the doubled glyphs need before the next line).
+    #tallUp() { return Math.min(1, Math.max(0, this.prevSpacing - 1)); }
+    #markTall() {
+        const extra = 1 - this.#tallUp();
+        this.tallExtra += extra;
+        if (!this.currentPageTag) return;
+        const span = this.doc.createElement('span');
+        span.className = [this.allTagClass, 'tallMark'].join(' ');
+        span.style.setProperty('--c602-box', String(this.curLineSpacing + extra));
+        span.style.setProperty('--c602-extra', String(extra));
+        this.currentPageTag.appendChild(span);
     }
 
     #lineSpacing() {

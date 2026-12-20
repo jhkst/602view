@@ -164,10 +164,12 @@ function render(input, opts = {}) {
 // ---- plain text
 function pageText(page) {
     const out = [];
+    let blank = false;       // a high or big line after a line of single height needs one more line of paper: the text form has a blank line there
     const walk = node => {
         for (const n of node.childNodes) {
             if (n.nodeType === 3) out.push(n.nodeValue);
-            else if (n.nodeName === 'BR') out.push('\n');
+            else if (n.nodeName === 'BR') { out.push('\n'); if (blank) out.push('\n'); blank = false; }
+            else if (n.classList && n.classList.contains('tallMark')) { if (parseFloat(n.style.getPropertyValue('--c602-extra')) >= 0.75) blank = true; }
             else if (n.classList && n.classList.contains('picture')) {
                 const h = parseInt(n.style.getPropertyValue('--pic-h'), 10) || 1;
                 out.push('[' + (n.title || 'picture') + ']' + '\n'.repeat(Math.max(0, h - 1)));

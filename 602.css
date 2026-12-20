@@ -12,10 +12,10 @@
 
 /* Courier Prime (SIL OFL) for the profiles of paper printers: a phone has no Courier New and puts in a font of another width, so that bold, regular and
    the frames of one line do not line up. size-adjust makes the advance exactly 0.6 em like IBM Plex Mono (1228/2048 = 0.5996 em in the font). */
-@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; size-adjust: 100.07%; font-display: swap; }
-@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; size-adjust: 100.07%; font-display: swap; }
-@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; size-adjust: 100.07%; font-display: swap; }
-@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-BoldItalic.woff2') format('woff2'); font-weight: 700; font-style: italic; size-adjust: 100.07%; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; size-adjust: 100.07%; ascent-override: 102.5%; descent-override: 27.5%; line-gap-override: 0%; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; size-adjust: 100.07%; ascent-override: 102.5%; descent-override: 27.5%; line-gap-override: 0%; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; size-adjust: 100.07%; ascent-override: 102.5%; descent-override: 27.5%; line-gap-override: 0%; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-BoldItalic.woff2') format('woff2'); font-weight: 700; font-style: italic; size-adjust: 100.07%; ascent-override: 102.5%; descent-override: 27.5%; line-gap-override: 0%; font-display: swap; }
 
 
 
@@ -57,10 +57,11 @@
     transform: scale(2, 1);
 }
 
-/* High and big lines take TWO line slots in T602: the glyphs are doubled downwards, the baseline of the doubled text lies one line
-   below the baseline of a normal line (measured in a T602 printout) and the line above is not touched. Scaling about a point on the
-   baseline of the previous line does exactly that: P = -d with d = distance from the baseline to the bottom of the line box
-   = (line + descent - ascent) / 2 = line / 2 + k * 1em, k = (descent - ascent) / 2 of the font (--c602-k, about -0.375 for Plex Mono). */
+/* High and big lines need TWO lines above the baseline in T602: the baseline of the doubled text lies one line below the baseline of a normal
+   line (after a gap of one line, measured in a T602 printout) and the line above is not touched. Scaling about a point on the baseline of the
+   previous line does exactly that: P = -d with d = distance from the baseline to the bottom of the line box = (line + descent - ascent) / 2
+   = line / 2 + k * 1em, k = (descent - ascent) / 2 of the font (--c602-k, -0.375: IBM Plex Mono, and Courier Prime is set to the same metrics by
+   ascent-override and descent-override). After a gap of 1.5 or 2 lines the paper has moved already: --c602-up lines (0.5, 1) of the one line are taken off. */
 .c602.wideFont { /* twice as wide as normal */
     display: inline-block;
     transform-origin: left center;
@@ -69,13 +70,13 @@
 
 .c602.highFont { /* twice as high as normal */
     display: inline-block;
-    transform-origin: 0 calc(-1 * (var(--c602-line, 1.3em) / 2 + var(--c602-k, -0.375) * 1em));
+    transform-origin: 0 calc(-1 * (var(--c602-line, 1.3em) / 2 + var(--c602-k, -0.375) * 1em) + var(--c602-up, 0) * var(--c602-line, 1.3em));
     transform: scale(1, 2);
 }
 
 .c602.bigFont { /* twice as wide and twice as high as normal */
     display: inline-block;
-    transform-origin: 0 calc(-1 * (var(--c602-line, 1.3em) / 2 + var(--c602-k, -0.375) * 1em));
+    transform-origin: 0 calc(-1 * (var(--c602-line, 1.3em) / 2 + var(--c602-k, -0.375) * 1em) + var(--c602-up, 0) * var(--c602-line, 1.3em));
     transform: scale(2, 2);
 }
 
@@ -121,16 +122,16 @@
     font-size: 0.6em;
 }
 
-.c602.lineHeight6 {
+/* The text of a line always stands at the top of its line box with a line of its own height; the gap behind the line (@LH 1.5 and 2) is made by an empty
+   span that is aligned to the top and as tall as the box (--c602-box lines): T602 feeds the paper after the line, so the first line of a page is at the same place
+   with every @LH. tallMark does the same for a line with high or big text (its box is taller by what the doubled glyphs need). */
+.c602.lineHeight6, .c602.lineHeight4, .c602.lineHeight3 {
     line-height: var(--c602-line, 1.15em);
 }
 
-.c602.lineHeight4 {
-    line-height: calc(var(--c602-line, 1.15em) * 1.5);
-}
-
-.c602.lineHeight3 {
-    line-height: calc(var(--c602-line, 1.15em) * 2);
+.c602.lineMark, .c602.tallMark {
+    vertical-align: top;
+    line-height: calc(var(--c602-line, 1.15em) * var(--c602-box, 1));
 }
 
 /* Printing: one T602 page = one A4 sheet. The printer profile (602profiles.js) adds the metrics

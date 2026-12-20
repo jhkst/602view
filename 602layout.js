@@ -57,7 +57,7 @@ const T602Layout = (() => {
     function pageLayout(pageEl, profile, opts = {}) {
         const fonts = opts.fonts;
         const supports = new Set(profile.supports || []);
-        const lines = parseInt(pageEl.style.getPropertyValue('--c602-lines'), 10) || 0;
+        const lines = parseFloat(pageEl.style.getPropertyValue('--c602-lines')) || 0;
         const g = geometry(profile, lines);
         const ink = parseColor(profile.ink, '#000000');
         const pageColor = parseColor(profile.page && profile.page.color, '#ffffff');
@@ -86,22 +86,23 @@ const T602Layout = (() => {
             return s;
         }
 
-        // The vertical position of a glyph depends on the height of its line box, which is known only when the line is complete (an @LH
-        // change is an empty <span class="lineHeightN"> on a line and makes the whole line box taller, like in the browser).
+        // The text stands at the TOP of its line box and the gap of the line (@LH 1.5 or 2) is below it, as T602 feeds the paper after the line (measured:
+        // the first line of a page is at the same place with every @LH, and the step to the next normal line is the @LH of the line above it). A line
+        // that is high or big needs two lines above its baseline: its baseline is max(gap of the line above, 2) lines below the baseline above.
         const A = (ASC + DESC) * g.fs;
-        const LH_FACTOR = { 6: 1, 4: 1.5, 3: 2 };
-        let lineMax = g.lh, lineStart = 0;
-        function placeY(c, top, boxH) {                 // baseline of the cell c on a line starting at `top` with the box height boxH
+        let lineMax = g.lh, lineStart = 0, gapAbove = 1, lineGap = 1;    // gapAbove: the gap behind the line above, in lines (1, 1.5, 2)
+        function placeY(c, top) {                       // baseline of the cell c on a line starting at `top`
             const st = c.st;
-            let y = top + (boxH - A) / 2 + ASC * g.fs;
+            let y = top + (g.lh - A) / 2 + ASC * g.fs;
             if (st.high || st.big) {
                 const yo = -(g.lh / 2 - 0.375 * g.fs);
-                y = top + yo + 2 * ((y - top) - yo);
+                y = top + yo + 2 * ((y - top) - yo);     // doubled down from the baseline above: one line below a normal baseline ...
+                y -= Math.min(1, Math.max(0, c.gapAbove - 1)) * g.lh;   // ... minus what the gap above already moved the paper beyond one line
             }
             if (st.sup) y -= SUP_SHIFT * g.fs;           // the same numbers as 602.css (vertical-align of the indexes)
             if (st.sub) y += SUB_SHIFT * g.fs;
             const u = st.user;
-            if (u && u.scale) { const yBottom = top + boxH; y = yBottom + u.scale[1] * (y - yBottom); }
+            if (u && u.scale) { const yBottom = top + g.lh; y = yBottom + u.scale[1] * (y - yBottom); }
             return y;
         }
         const faces = new Map();                              // (code point, bold, italic) -> font face: a text has few different ones
@@ -133,10 +134,10 @@ const T602Layout = (() => {
                 }
                 eff = { color: null, u };
             }
-            return { ch, x, y: 0, adv: advVisual, size, sx, sy, color, st, face: faceOf(ch, st), eff, advLayout: advVisual, row, rowTop };   // a scaled user font moves the following text, as in the browser
+            return { ch, x, y: 0, adv: advVisual, size, sx, sy, color, st, face: faceOf(ch, st), eff, advLayout: advVisual, row, rowTop, gapAbove };   // a scaled user font moves the following text, as in the browser
         }
         function closeLine() {                           // the line is complete: its box height is known, the glyphs get their baselines
-            for (let i = lineStart; i < flush.length; i++) { flush[i].y = placeY(flush[i], flush[i].rowTop, lineMax); flush[i].boxH = lineMax; }
+            for (let i = lineStart; i < flush.length; i++) { flush[i].y = placeY(flush[i], flush[i].rowTop); flush[i].boxH = lineMax; }
             lineStart = flush.length;
         }
 
@@ -152,11 +153,17 @@ const T602Layout = (() => {
                     const tag = child.tagName;
                     if (tag === 'BR') {
                         closeLine();
+                        gapAbove = lineRows > 1 ? 1 : lineGap; lineGap = 1;
                         rowTop += lineRows > 1 ? lineRows * g.lh : lineMax; row += lineRows; lineRows = 1; col = 0; lineMax = g.lh;
                         continue;
                     }
                     const cls = (child.getAttribute('class') || '').split(/\s+/);
-                    for (const c of cls) { const m = /^lineHeight(\d)$/.exec(c); if (m && LH_FACTOR[m[1]]) lineMax = Math.max(lineMax, g.lh * LH_FACTOR[m[1]]); }
+                    if (cls.includes('lineMark') || cls.includes('tallMark')) {      // the boxes that the writer adds (602domWriter.js): --c602-box lines tall
+                        const m = /--c602-box:\s*([\d.]+)/.exec(child.getAttribute('style') || '');
+                        const f = m ? parseFloat(m[1]) : 1;
+                        lineMax = Math.max(lineMax, g.lh * f);
+                        if (cls.includes('lineMark')) lineGap = f;
+                    }
                     if (cls.includes('picture')) { picture(child); continue; }
                     const inner = stack.concat(cls);
                     walk(child, inner, running || cls.includes('running'), styleOf(inner));
@@ -207,7 +214,7 @@ const T602Layout = (() => {
             const x1 = c0.x + n * c0.adv;
             if (u && u.background) {
                 const bg = parseColor(u.background, null);
-                if (bg) sheet.rects.push({ x: c0.x, y: c0.rowTop + ((c0.boxH || g.lh) - (ASC + DESC) * g.fs) / 2, w: n * c0.adv / c0.sx * (c0.st.wide || c0.st.big ? c0.sx : 1) * 1, h: (ASC + DESC) * g.fs, color: bg });
+                if (bg) sheet.rects.push({ x: c0.x, y: c0.rowTop + (g.lh - (ASC + DESC) * g.fs) / 2, w: n * c0.adv / c0.sx * (c0.st.wide || c0.st.big ? c0.sx : 1) * 1, h: (ASC + DESC) * g.fs, color: bg });
             }
             if (st.underline) {
                 sheet.rules.push({ x1: c0.x, x2: x1, y: c0.y + 0.14 * c0.size * c0.sy, thickness: (st.bold ? 0.1 : 0.06) * c0.size * c0.sy, color: c0.color || ink });

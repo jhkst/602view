@@ -88,8 +88,24 @@ test('automatic page number: last line, centred, none with @OP or a footer; @PO/
 // wide (0x0F), bold, italic, underline, indices do not change the height.
 test('high and big lines take two line heights, wide does not', () => {
   const src = '@PL 40\n@MT 2\n@MB 2\nn1\n\x10high\x10\nn2\n\x1dbig\x1d\nn3\n\x0fwide\x0f\nn4\n';
-  const lines = pageLines(renderDom(src))[0].slice(2, 12);
-  assert.deepStrictEqual(lines, ['n1', 'high', '', 'n2', 'big', '', 'n3', 'wide', 'n4', '']);
+  const page = renderDom(src).querySelector('.page');
+  const marks = [...page.querySelectorAll('.tallMark')].map(m => m.style.getPropertyValue('--c602-box'));
+  assert.deepStrictEqual(marks, ['2', '2']);        // a line of single height and one more line of paper for the doubled glyphs
+  assert.strictEqual(page.querySelectorAll('.wideFont .tallMark, .tallMark .wideFont').length, 0);
+  assert.strictEqual(page.querySelector('.highFont').style.getPropertyValue('--c602-up'), '');   // nothing moved yet: the gap above is one line
+  assert.deepStrictEqual(pageLines(renderDom(src))[0].slice(2, 9), ['n1', 'high', 'n2', 'big', 'n3', 'wide', 'n4']);
+});
+
+// T602 (T21LH): after a gap of 1.5 or 2 lines the paper has moved already, so the doubled glyphs are drawn higher and the line is not taller by a whole line
+test('a high line after @LH 4 or 3 is drawn higher and needs less extra paper', () => {
+  const boxes = lh => {
+    const page = renderDom('@PL 40\n@MT 2\n@MB 2\n@LH ' + lh + '\nnormal\n\x10high\x10\nnormal\n').querySelector('.page');
+    return { up: page.querySelector('.highFont').style.getPropertyValue('--c602-up'), box: page.querySelector('.tallMark').style.getPropertyValue('--c602-box'),
+      extra: page.querySelector('.tallMark').style.getPropertyValue('--c602-extra'), lines: page.style.getPropertyValue('--c602-lines') };
+  };
+  assert.deepStrictEqual(boxes(6), { up: '', box: '2', extra: '1', lines: '41' });
+  assert.deepStrictEqual(boxes(4), { up: '0.5', box: '2', extra: '0.5', lines: '40.5' });   // gap 1.5 + 0.5
+  assert.deepStrictEqual(boxes(3), { up: '1', box: '2', extra: '0', lines: '40' });          // gap 2 + 0
 });
 
 // original T602 print (E_LHM.602): the gap after a line is the @LH in effect while that line was written

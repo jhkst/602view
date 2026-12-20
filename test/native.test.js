@@ -87,10 +87,27 @@ test('layout: every line of an @LH 1.5 or 2 block is that high, the lines around
   const t = '@PL 40\r\n@MT 3\r\n@MB 3\r\n';
   const body = (lh, n) => Array.from({ length: n }, (_, i) => 'L' + lh + 'n' + (i + 1)).join('\r\n') + '\r\n';
   const buf = Buffer.from(t + body(6, 2) + '@LH 4\r\n' + body(4, 3) + '@LH 3\r\n' + body(3, 3) + '@LH 6\r\n' + body(5, 2));
-  // The text sits in the middle of its line box (as in a browser), so a baseline is half of both neighbouring heights from the next one:
-  // 1, (1+1.5)/2, 1.5, 1.5, (1.5+2)/2, 2, 2, (2+1)/2, 1. The lines inside a block are exactly 1.5 and 2 apart, the whole block is as high as in T602.
+  // The text stands at the top of its line and the gap is below it (measured in T602, T21LH): the step to the next line is the @LH of the line above,
+  // also where the @LH changes: 1, 1, 1.5, 1.5, 1.5, 2, 2, 2, 1.
   assert.deepStrictEqual(gapsOf(buf, ['L6n1', 'L6n2', 'L4n1', 'L4n2', 'L4n3', 'L3n1', 'L3n2', 'L3n3', 'L5n1', 'L5n2']),
-    [1, 1.25, 1.5, 1.5, 1.75, 2, 2, 1.5, 1]);
+    [1, 1, 1.5, 1.5, 1.5, 2, 2, 2, 1]);
+});
+
+// T21LH was printed by the original T602 (print/T21LH, 150 x 180 dpi: a line = 30 px). The bottoms of the glyphs of its 14 lines (words without descenders), measured in the printout, are
+// 105 + [0, 58, 120, 180, 238, 285, 330, 360, 390, 420, 450, 509, 540, 570] px: the step from a line to the next one is 1.93 2.07 2.00 1.93 1.57 1.50 1.00 1.00
+// 1.00 1.00 1.97 1.03 1.00 lines, in the model 2 2 2 2 1.5 1.5 1 1 1 1 2 1 1 (the printout is a raster of 9 dots per 30 px, so +-0.07 line).
+test('layout: spacing and high lines of T21LH are where T602 printed them (gap of the line above, a high line is max(gap above, 2) lines below)', () => {
+  const s = sheets(doc('T21LH'), opts)[0], g = s.geometry;
+  const ys = ['AAAA', 'BBBB', 'CCCC', 'DDDD', 'EEEE', 'FFFF', 'GGGG', 'HHHH', 'IIII', 'JJJJ', 'KKKK', 'LLLL', 'MMMM', 'NNNN'].map(t => s.runs.find(r => r.text === t).y);
+  const steps = ys.slice(1).map((y, i) => (y - ys[i]) / g.lh);
+  const measured = [1.93, 2.07, 2.00, 1.93, 1.57, 1.50, 1.00, 1.00, 1.00, 1.00, 1.97, 1.03, 1.00];
+  steps.forEach((st, i) => assert.ok(Math.abs(st - measured[i]) < 0.1, `step ${i + 1}: ${st.toFixed(2)} lines, T602 ${measured[i]}`));
+  assert.deepStrictEqual(steps.map(x => +x.toFixed(2)), [2, 2, 2, 2, 1.5, 1.5, 1, 1, 1, 1, 2, 1, 1]);
+});
+
+test('layout: the first line of a page is at the same place with every @LH', () => {
+  const first = lh => sheets(Buffer.from('@PL 20\r\n@MT 3\r\n@MB 3\r\n@LH ' + lh + '\r\nAAAA\r\nBBBB\r\n'), opts)[0].runs.find(r => r.text === 'AAAA').y;
+  assert.ok(Math.abs(first(6) - first(4)) < 1e-9 && Math.abs(first(6) - first(3)) < 1e-9);
 });
 
 test('layout: an @LH in the header of the document (every Text602 1.00 file has @LH 4) applies to all lines and to all pages', () => {

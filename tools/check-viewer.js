@@ -10,6 +10,7 @@
 /* global document, window, T602Profiles, getComputedStyle, DOMMatrix */   // used inside page.evaluate, which runs in the browser
 const fs = require('fs'), path = require('path'), http = require('http');
 const { execSync } = require('child_process');
+const { sheets } = require('../602export.js');
 const ROOT = path.join(__dirname, '..');
 const SAMPLES = path.join(ROOT, 'samples', 'tests');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json' };
@@ -17,6 +18,30 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 function loadPlaywright() {
   try { return require('playwright'); } catch (e) { /* try the global install */ }
   return require(path.join(execSync('npm root -g').toString().trim(), 'playwright'));
+}
+
+// The baselines of the lines of a document in the page, in lines (one probe without size in front of the first text of every line: a probe inside a high span is
+// transformed with it, so it is where the baseline of the doubled glyphs is). A browser rounds the ascent and the descent of a font to whole pixels,
+// which is up to a pixel on a small, shrunk sheet: that much is allowed
+async function baselineSteps(page) {
+  return page.evaluate(() => {
+    const sheet = document.querySelector('#content .c602.page');
+    const ref = document.createElement('div'); ref.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:var(--c602-line,1.15em)'; sheet.appendChild(ref);
+    const linePx = ref.getBoundingClientRect().height; ref.remove();
+    const firsts = []; let first = null;
+    const walk = node => {
+      for (const n of [...node.childNodes]) {
+        if (n.nodeType === 3) { if (!first && n.nodeValue.trim()) { first = n; firsts.push(n); } }
+        else if (n.nodeName === 'BR') first = null;
+        else if (n.nodeType === 1 && !n.classList.contains('running')) walk(n);
+      }
+    };
+    walk(sheet);
+    const probes = firsts.map(t => { const p = document.createElement('i'); p.style.cssText = 'display:inline-block;width:0;height:0'; t.parentNode.insertBefore(p, t); return p; });
+    const ys = probes.map(p => p.getBoundingClientRect().top);
+    probes.forEach(p => p.remove());
+    return { linePx, steps: ys.slice(1).map((y, i) => (y - ys[i]) / linePx) };
+  });
 }
 
 // widths of the same glyph repeated, in em, for every style: all must be 0.6 em
@@ -63,7 +88,7 @@ async function probeAdvance(page) {
     const page = await (await browser.newContext({ viewport: vp })).newPage();
     await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
     const profiles = await page.evaluate(() => T602Profiles.list().map(p => p.id));
-    for (const sample of ['T05STYLE', 'T14BOX']) {
+    for (const sample of ['T05STYLE', 'T14BOX', 'T21LH']) {
       await page.setInputFiles('#fileInput', [path.join(SAMPLES, sample + '.602')]);
       await page.waitForSelector('#content .c602.page');
       // render the same document with every profile, one after another: the second and later renders happen in a shrunk page
@@ -84,6 +109,15 @@ async function probeAdvance(page) {
         checks++;
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (over > 1) fail(`${tag}: the page scrolls sideways by ${over}px`);
+        // 4. the lines are where the native writers put them: the text at the top of its line, the gap below, a high line max(gap above, 2) lines below the baseline above
+        if (sample === 'T21LH') {
+          const sh = sheets(fs.readFileSync(path.join(SAMPLES, sample + '.602')), { profile: id })[0];
+          const ys = [...new Set(sh.runs.filter(r => r.text.trim()).map(r => Math.round(r.y * 1000) / 1000))].sort((a, b) => a - b);
+          const want = ys.slice(1).map((y, i) => (y - ys[i]) / sh.geometry.lh), { linePx, steps: got } = await baselineSteps(page);
+          checks++;
+          if (got.length !== want.length) fail(`${tag}: ${got.length} line steps in the page, ${want.length} in the native layout`);
+          else got.forEach((st, i) => { checks++; if (Math.abs(st - want[i]) > 0.04 + 1 / linePx) fail(`${tag}: step ${i + 1} is ${st.toFixed(2)} lines in the page, ${want[i].toFixed(2)} in the native layout`); });
+        }
         // 3. one advance for every glyph and style
         if (sample === 'T05STYLE') {
           for (const r of await probeAdvance(page)) {

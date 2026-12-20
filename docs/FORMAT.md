@@ -82,9 +82,11 @@ The glyph of every byte 0x80-0xFF was compared with the tables in all six modes 
 
 * A page is `@PL` lines: line 0 is the header, the text lines are `@MT` to `@PL - @MB - 1`, the last line is the footer or the automatic page number.
   `@HE` and `@FO` are left aligned. The automatic page number is centred in 65 columns, independent of `@RM`; it is not printed with `@OP`, or when there is a footer.
-* **Line spacing:** the gap behind a line is the `@LH` in effect while that line was written. A line with high (`10`) or big (`1D`) text takes the height of two lines:
-  the enlarged glyphs start at the top of its own slot, the baseline lies one line below the baseline of a normal line, nothing is drawn into the line above.
-  Wide, bold, italic, underline and indices do not change the height.
+* **Line spacing:** the text of a line stands at the top and the gap is behind it: the step to the next normal line is the `@LH` in effect while the line above was written
+  (`@LH 6` = 1 line, `4` = 1.5, `3` = 2; other values count as 1), also where the `@LH` changes, and the first line of a page is at the same place with every `@LH`.
+  A line with high (`10`) or big (`1D`) text needs two lines of paper above its baseline: its baseline is `max(gap of the line above, 2)` lines below the baseline above
+  (`T21LH`: 2, 2, 2 lines after `@LH 3`, 4 and 6), and the next line is below it by the gap of the high line itself. The enlarged glyphs are doubled upwards from the baseline,
+  nothing is drawn into the line above. Wide, bold, italic, underline and indices do not change the height.
 * **Lines per page:** with `@PL 55` and margins 3 + 3 a page holds 49 text lines. A line counts as its `@LH` (1, 1.5 or 2 lines: 49, 33 and 25 lines of a page), but a **high or big
   line counts as ONE line** although it uses two lines of paper: a page of high lines holds 49 of them, the paper runs on past the page (measured with 62 numbered lines: 49 + 13
   with and without a high line; 25 + 25 + 12 with `@LH 3`; 33 + 29 with `@LH 4`).

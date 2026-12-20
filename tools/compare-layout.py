@@ -53,6 +53,7 @@ KNOWN = {
 # whole pages that cannot be compared on a grid of single line slots
 KNOWN_PAGES = {
     ('T09LH', 1): 'line spacing 1.5 and 2 (not whole slots of 30 px)',
+    ('T21LH', 1): 'line spacing 1.5 and 2 (not whole slots of 30 px); the steps are measured in test/native.test.js',
     ('T15PICT', 1): 'pictures (rasters of images, the text export has only a marker)', ('T15PICT', 2): 'pictures',
 }
 if not os.path.isdir(os.path.join(S, 'print')):

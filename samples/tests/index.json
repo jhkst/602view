@@ -171,6 +171,15 @@
   }
  },
  {
+  "name": "T21LH",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Line spacing and high lines",
+   "cs": "Řádkování a vysoké řádky"
+  }
+ },
+ {
   "name": "T18MERGE",
   "flags": "",
   "pictures": false,
