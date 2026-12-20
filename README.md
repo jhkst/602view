@@ -134,6 +134,7 @@ npm run lint             # ESLint over the whole package
 npm test                 # node:test, about a minute (jsdom is the reference for the mini DOM)
 T602_CORPUS=<dir> npm test   # plus tests over your own collection of real documents
 npm run render-samples   # print the samples with this program; npm run check-render compares with the stored ones
+npm run check-viewer     # the viewer in a browser, on a desktop and a phone window: widths of wide text and of every glyph and style, no sideways scroll
 ```
 * [`samples/tests/`](samples/tests/README.md) holds 18 synthetic documents with the printouts of this program; the original Text602 is needed only to make its own printouts.
 * The same folder runs on Node.js 22, 24 and 26 (GitHub Actions, `.github/workflows/test.yml`).
@@ -147,12 +148,12 @@ npm run render-samples   # print the samples with this program; npm run check-re
 | `602layout.js`, `602pdf.js`, `602svg.js`, `602raster.js`, `602png.js`, `602ttf.js`, `602fonts.js` | page layout and the native PDF, SVG and PNG writers with their fonts |
 | `602images.js`, `602merge.js` | picture decoders; dBase III reader and mail merge |
 | `602export.js`, `bin/602view.js`, `index.js` | the command line tool and the library |
-| `fonts/` | IBM Plex Mono (viewer) and `fonts/native` (PDF, SVG, PNG) |
+| `fonts/` | IBM Plex Mono and Courier Prime (viewer) and `fonts/native` (PDF, SVG, PNG) |
 | `site/`, `tools/build-site.js` | landing page and the build of the GitHub Pages site (`.github/workflows/pages.yml`) |
 | `samples/`, `test/`, `tools/`, `docs/` | sample documents with printouts, tests with fixtures, helpers, documentation |
 
 ## License
-[MIT](LICENSE). IBM Plex Mono and DejaVu Sans Mono in `fonts/` have their own licenses; see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE). IBM Plex Mono, Courier Prime and DejaVu Sans Mono in `fonts/` have their own licenses; see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 Text602 is a product of Software602; this project is independent of it and contains none of its code or data.
 
 ## Related projects

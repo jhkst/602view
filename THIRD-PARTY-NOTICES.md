@@ -7,6 +7,7 @@
 | Component | Where | License |
 |---|---|---|
 | **IBM Plex Mono** (Regular, Bold, Italic, Bold Italic, WOFF2) | `fonts/`, embedded by the HTML export of the command line tool | SIL Open Font License 1.1, copyright IBM Corp. The full text is in `fonts/LICENSE-IBM-Plex-OFL.txt` and must stay with the font files. |
+| **Courier Prime** (Regular, Bold, Italic, Bold Italic, WOFF2) | `fonts/CourierPrime-*.woff2`, the Courier of the profiles of paper printers in the viewer | SIL Open Font License 1.1, copyright 2015 The Courier Prime Project Authors. The full text is in `fonts/LICENSE-Courier-Prime-OFL.txt` and must stay with the font files. |
 | **DejaVu Sans Mono** (4 styles, cut down to the characters IBM Plex Mono lacks) | `fonts/native/DejaVuSansMono-*-fallback.ttf`, embedded in the PDF and SVG output | Bitstream Vera licence with the public-domain DejaVu changes; copyright (c) 2003 Bitstream, Inc. The text is in `fonts/native/LICENSE-DejaVu.txt`. |
 | **IBM Plex Mono** as TrueType, cut down to the characters of the Text602 code pages | `fonts/native/IBMPlexMono-*.ttf` (made from the WOFF2 files above by `tools/make-pdf-fonts.py`), embedded in the PDF and SVG output | SIL Open Font License 1.1 as above |
 

@@ -10,6 +10,13 @@
 @font-face { font-family: 'T602 Box'; src: url('fonts/IBMPlexMono-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; unicode-range: U+2500-259F; font-display: swap; }
 @font-face { font-family: 'T602 Box'; src: url('fonts/IBMPlexMono-BoldItalic.woff2') format('woff2'); font-weight: 700; font-style: italic; unicode-range: U+2500-259F; font-display: swap; }
 
+/* Courier Prime (SIL OFL) for the profiles of paper printers: a phone has no Courier New and puts in a font of another width, so that bold, regular and
+   the frames of one line do not line up. size-adjust makes the advance exactly 0.6 em like IBM Plex Mono (1228/2048 = 0.5996 em in the font). */
+@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; size-adjust: 100.07%; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; size-adjust: 100.07%; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; size-adjust: 100.07%; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url('fonts/CourierPrime-BoldItalic.woff2') format('woff2'); font-weight: 700; font-style: italic; size-adjust: 100.07%; font-display: swap; }
+
 
 
 

@@ -338,6 +338,7 @@
         function show() {
             if (!lastBuffer) return;
             content.classList.remove('error');
+            content.style.setProperty('--fit', '1');   // the widths of wide text are measured in the page: it must not be shrunk by the previous fit
             const profile = T602Profiles.apply(content, profileSelect.value, userFont || undefined);
             const charsetModeValue = document.querySelector('input[name="charsetMode"]:checked').value;
             const charsetMode = charsetModeValue === 'cyrillic' ? CharsetMode.CYRILLIC : CharsetMode.LATIN;

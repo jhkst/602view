@@ -18,7 +18,7 @@ const T602Profiles = (() => {
     const ALL_STYLES = ['bold', 'italic', 'underline', 'wide', 'high', 'big', 'upperIndex', 'lowerIndex', 'elite', 'condensed'];
     const USER = ['user1', 'user2', 'user3', 'user4', 'user5', 'user6'];
     const MONO = "'IBM Plex Mono', 'DejaVu Sans Mono', 'Liberation Mono', Menlo, Consolas, monospace";
-    const COURIER = "'Courier Prime', 'Courier New', Courier, monospace";
+    const COURIER = "'Courier Prime', 'IBM Plex Mono', 'Courier New', Courier, monospace";
     const PLEX_ADVANCE = 0.6; // advance width of the monospace fonts above, in em
 
     const physical = { widthMm: 210, color: '#fff', border: '1px solid #c9ccd1', shadow: '0 1px 6px rgba(0,0,0,.25)', paddingMm: 0, topMm: 8 };
@@ -113,7 +113,7 @@ const T602Profiles = (() => {
         {
             id: 'ascii-plain', name: 'Plain text printer (no accents, no styles)', source: 'DST: XASCII__',
             description: 'Old printer without Czech letters and without text styles - what an unconfigured DOS printer produced.',
-            page: physical, font: { family: "'Courier New', Courier, monospace", cpi: 10, lpi: 6 },
+            page: physical, font: { family: COURIER, cpi: 10, lpi: 6 },
             ink: '#111', desk: '#8e939c',
             supports: [], user: {}, stripDiacritics: true,
         },

@@ -6,6 +6,7 @@
     "lint": "eslint .",
     "render-samples": "node tools/render-samples.js",
     "check-render": "node tools/render-samples.js --check",
+    "check-viewer": "node tools/check-viewer.js",
     "pack-check": "npm pack --dry-run"
   },
   "version": "1.0.0",

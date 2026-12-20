@@ -40,3 +40,26 @@ test('the page is made for a phone: the viewport is the width of the device, and
   assert.match(html, /@media \(max-width: 600px\)/);
   assert.ok(doc.getElementById('fileInput').getAttribute('aria-label'), 'the Open button has no text on the narrowest phones');
 });
+
+test('a render starts with the page at full size: the widths of wide text are measured in it, a page that is still shrunk by the previous fit made them too small and letters overlapped', () => {
+  const show = script.slice(script.indexOf('function show()'));
+  const reset = show.indexOf("setProperty('--fit', '1')"), writer = show.indexOf('new DOMWriter');
+  assert.ok(reset > 0 && writer > 0, 'show() has to reset --fit and create the writer');
+  assert.ok(reset < writer, '--fit is reset before the document is written');
+});
+
+test('the Courier of the paper printers is bundled: the fonts of a phone differ in width between bold and regular, and the frames of one line fall apart', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', '602.css'), 'utf8');
+  const faces = css.match(/@font-face \{ font-family: 'Courier Prime'[^}]*\}/g) || [];
+  assert.strictEqual(faces.length, 4, 'regular, bold, italic and bold italic');
+  for (const f of faces) {
+    const file = /url\('([^']+)'\)/.exec(f)[1];
+    assert.ok(fs.existsSync(path.join(__dirname, '..', file)), file + ' is in the repository');
+    assert.match(f, /size-adjust: 100\.07%/, 'the advance has to be exactly 0.6 em like IBM Plex Mono');
+  }
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'fonts', 'LICENSE-Courier-Prime-OFL.txt')), 'the licence stays with the font files');
+  // what Courier Prime lacks (Cyrillic, Greek) comes from the bundled Plex (the same width), before any font of the device
+  const src = fs.readFileSync(path.join(__dirname, '..', '602profiles.js'), 'utf8');
+  assert.match(src, /const COURIER = "'Courier Prime', 'IBM Plex Mono', 'Courier New'/);
+  assert.ok(!/family: "'Courier New'/.test(src), 'no profile starts with a font of the device');
+});
