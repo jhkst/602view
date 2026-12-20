@@ -30,3 +30,13 @@ test('a narrow window has its own layout, the sheet is fitted on the screen only
   assert.match(html, /\[hidden\] \{ display: none !important; \}/);   // the buttons set their own display; hidden must still win
   assert.match(fs.readFileSync(path.join(__dirname, '..', '602.css'), 'utf8'), /#control \{ display: none !important; \}/);
 });
+
+test('the page is made for a phone: the viewport is the width of the device, and the narrow bar is there', () => {
+  const vp = doc.querySelector('meta[name="viewport"]');
+  assert.ok(vp, 'without it a phone draws the page 980 px wide and shrinks it, and the narrow layout never starts');
+  assert.match(vp.content, /width=device-width/);
+  assert.match(vp.content, /initial-scale=1/);
+  assert.ok(!/user-scalable\s*=\s*no|maximum-scale\s*=\s*1\b/.test(vp.content), 'the pages must stay zoomable with two fingers');
+  assert.match(html, /@media \(max-width: 600px\)/);
+  assert.ok(doc.getElementById('fileInput').getAttribute('aria-label'), 'the Open button has no text on the narrowest phones');
+});

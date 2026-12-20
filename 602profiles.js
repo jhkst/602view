@@ -199,7 +199,7 @@ const T602Profiles = (() => {
         out.push(`${scope}{background:${p.desk};}`);
         out.push(`${page}{font-family:${f.family};font-size:${size};${f.weight ? `font-weight:${f.weight};` : ''}--c602-line:${line};line-height:${line};color:${p.ink};` +
             `background:${pg.color};border:${pg.border};box-shadow:${pg.shadow};padding:${pad};box-sizing:border-box;` +
-            (pg.widthMm ? `width:${pg.widthMm}mm;` : '') + (pg.maxCh ? `box-sizing:content-box;width:${pg.maxCh}ch;max-width:calc(100% - 88px);` : '') + (pg.radius ? `border-radius:${pg.radius};` : '') + (p.running ? `--c602-running:${p.running};` : '') + (p.effect && p.effect.textShadow ? `text-shadow:${p.effect.textShadow};` : '') + `}`);
+            (pg.widthMm ? `width:${pg.widthMm}mm;` : '') + (pg.maxCh ? `box-sizing:content-box;width:${pg.maxCh}ch;max-width:none;` : '') + (pg.radius ? `border-radius:${pg.radius};` : '') + (p.running ? `--c602-running:${p.running};` : '') + (p.effect && p.effect.textShadow ? `text-shadow:${p.effect.textShadow};` : '') + `}`);
         const sheet = sheetCss(p, page, line, userScale);
         if (sheet) out.push(sheet);
         out.push(printCss(p, scope, userScale));

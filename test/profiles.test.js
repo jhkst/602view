@@ -160,3 +160,11 @@ test('every paper profile gives the page the proportions of an A4 sheet on the s
   assert.ok(P.get('clean').page.maxCh && !P.get('clean').page.noSheet);
   assert.ok(P.get('editor').page.noSheet);
 });
+
+test('a fluid page is not capped to the width of the window: the viewer shrinks the whole sheet to fit (a cap clipped the text on a phone)', () => {
+  for (const id of ['clean', 'editor']) {
+    const css = P.css(P.get(id), '#c');
+    assert.ok(!/max-width:\s*calc\(/.test(css), id + ': max-width calc(...) must not stay');
+    assert.match(css, /max-width:\s*none/, id + ': explicitly no cap');
+  }
+});
