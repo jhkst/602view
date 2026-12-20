@@ -85,6 +85,11 @@ The glyph of every byte 0x80-0xFF was compared with the tables in all six modes 
 * **Line spacing:** the gap behind a line is the `@LH` in effect while that line was written. A line with high (`10`) or big (`1D`) text takes the height of two lines:
   the enlarged glyphs start at the top of its own slot, the baseline lies one line below the baseline of a normal line, nothing is drawn into the line above.
   Wide, bold, italic, underline and indices do not change the height.
+* **Lines per page:** with `@PL 55` and margins 3 + 3 a page holds 49 text lines. A line counts as its `@LH` (1, 1.5 or 2 lines: 49, 33 and 25 lines of a page), but a **high or big
+  line counts as ONE line** although it uses two lines of paper: a page of high lines holds 49 of them, the paper runs on past the page (measured with 62 numbered lines: 49 + 13
+  with and without a high line; 25 + 25 + 12 with `@LH 3`; 33 + 29 with `@LH 4`).
+* **The terminator of the last line** (`0D 0A` before the end mark, or at the end of the file) starts one more line. If that line does not fit, T602 ejects a page and prints it
+  blank: 49 lines with a terminator are 2 pages, 48 lines or 49 without a terminator are 1.
 * **A wide line** longer than the page is not wrapped; the paper edge cuts it.
 * **`@CP n`:** a page break is made before the next line when `floor(n / 2)` is larger than the number of single lines still free on the page. The unit is a fixed half line and
   does not depend on `@LH` (4 free lines: `@CP 9` stays, `@CP 10` breaks; `@LH 3` with 6 free single lines: `@CP 10` stays, `@CP 14` breaks).

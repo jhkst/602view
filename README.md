@@ -136,7 +136,7 @@ T602_CORPUS=<dir> npm test   # plus tests over your own collection of real docum
 npm run render-samples   # print the samples with this program; npm run check-render compares with the stored ones
 npm run check-viewer     # the viewer in a browser, on a desktop and a phone window: widths of wide text and of every glyph and style, no sideways scroll
 ```
-* [`samples/tests/`](samples/tests/README.md) holds 18 synthetic documents with the printouts of this program; the original Text602 is needed only to make its own printouts.
+* [`samples/tests/`](samples/tests/README.md) holds 20 synthetic documents with the printouts of this program; the original Text602 is needed only to make its own printouts.
 * The same folder runs on Node.js 22, 24 and 26 (GitHub Actions, `.github/workflows/test.yml`).
 
 | Path | What it is |

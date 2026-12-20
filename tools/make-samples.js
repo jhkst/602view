@@ -88,6 +88,12 @@ docs.T15PICT = { cs: Charset.KEYBCS2, driver24: true, pictures: true, lines: ['@
 docs.T17PG = { cs: Charset.KEYBCS2, lines: ['@CT 0', '@PL 12', '@MT 3', '@MB 3', '@OP', '@LH 6', 'P1 plain', '.pa', 'P2 lowercase pa only', '.PA',
   'P3 unknown dot and at', '.XYZ foo', '@ZZ 5 x', '@ x', '@lh 6', '.PA', 'P4 dot KP', '.KP', '.PA', 'P5 at XX', '@XX', '.PA', 'P6 at PG', '@PG', '.PA', 'P7 plain after'] };
 
+// How many lines a page holds (measured in the original T602, 55 lines, margins 3 + 3 = 49 text lines): a high or big line counts as ONE line
+// although its glyphs use two lines of paper, and the terminator of the last line starts one more line, which makes a blank page if it does not fit.
+const capLines = (n, high) => Array.from({ length: n }, (_, i) => (high === i + 1 ? '{H}' : '') + 'LINE ' + String(i + 1).padStart(2, '0') + (high === i + 1 ? '{H}' : ''));
+docs.T19CAP = { cs: Charset.KEYBCS2, lines: ['@CT 0', '@PL 55', '@MT 3', '@MB 3', '@PN 1', '@LH 6', ...capLines(62, 3)] };
+docs.T20END = { cs: Charset.KEYBCS2, lines: ['@CT 0', '@PL 55', '@MT 3', '@MB 3', '@PN 1', '@LH 6', ...capLines(49)] };
+
 // Mail merge (K602 forms): T18MERGE.602 is a form with @DF T18MERGE.DBF; each record is printed on its own page. The printout of the original
 // T602 (print/T18MERGE) was made with a T602 build that supports the merge (see docs/FORMAT.md); the plain T602 3.1 prints such a form as it is.
 docs.T18MERGE = { cs: Charset.KEYBCS2, merge: true, lines: ['@CT 0', '@PL 30', '@MT 3', '@MB 3', '@OP', '@LH 6', '@DF T18MERGE.DBF',
@@ -120,6 +126,7 @@ const TITLES = {
   T13FONTS: ['Elite, condensed, user fonts', 'Elite, zhuštěné a uživatelské fonty'], T14BOX: ['Frames', 'Rámečky'],
   T15PICT: ['Pictures (.PI)', 'Obrázky (.PI)'], T16CMD: ['Unknown and ignored commands', 'Neznámé a ignorované příkazy'], T17PG: ['Page numbers on again (@PG)', 'Číslo strany znovu zapnuto (@PG)'],
   T18MERGE: ['Mail merge of a form with a .DBF (K602)', 'Sloučení formuláře s .DBF (K602)'],
+  T19CAP: ['Lines per page with a high line', 'Počet řádků na stránce s vysokým řádkem'], T20END: ['The last line fills the page', 'Poslední řádek zaplní stránku'],
 };
 fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(Object.keys(docs).map(n => ({ name: n, flags: docs[n].flags || '', pictures: !!docs[n].pictures, title: { en: TITLES[n][0], cs: TITLES[n][1] } })), null, 1) + '\n');
 const manifest = {};

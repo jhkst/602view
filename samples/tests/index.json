@@ -153,6 +153,24 @@
   }
  },
  {
+  "name": "T19CAP",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Lines per page with a high line",
+   "cs": "Počet řádků na stránce s vysokým řádkem"
+  }
+ },
+ {
+  "name": "T20END",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "The last line fills the page",
+   "cs": "Poslední řádek zaplní stránku"
+  }
+ },
+ {
   "name": "T18MERGE",
   "flags": "",
   "pictures": false,

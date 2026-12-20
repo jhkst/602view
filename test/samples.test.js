@@ -14,9 +14,9 @@ global.FontStyle = FontStyle; global.LineHeight = { SINGLE: 6, ONE_HALF: 4, DOUB
 const DIR = path.join(__dirname, '..', 'samples', 'tests');
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.json'), 'utf8'));
 
-function render(name) {
+function render(name, bytes) {
   const el = document.createElement('div');
-  let b = fs.readFileSync(path.join(DIR, name + '.602'));
+  let b = bytes || fs.readFileSync(path.join(DIR, name + '.602'));
   const df = T602Merge.dataFileName(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));   // forms are printed once per record
   if (df) { const m = fs.readFileSync(path.join(DIR, df)); b = Buffer.from(T602Merge.mergeForm(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), m.buffer.slice(m.byteOffset, m.byteOffset + m.byteLength))); }
   const quiet = { warn: console.warn, info: console.info, debug: console.debug, log: console.log };
@@ -88,4 +88,47 @@ test('T14BOX: every line of the table has the same width, so the frame closes', 
   const rows = lines.filter(l => /^\s*[\u2502\u250c\u251c\u2514]/.test(l));
   assert.ok(rows.length >= 7, 'table rows found: ' + rows.length);
   assert.strictEqual(new Set(rows.map(l => l.trim().length)).size, 1, rows.map(l => l.trim().length).join(','));
+});
+
+// How many lines a page holds, measured in the original T602 (55 lines per page, margins 3 + 3 = 49 text lines). The number of the numbered lines
+// ("LINE nn") on every page of a document that is made here, like the reference documents of tools/make-samples.js.
+const numbered = el => [...el.querySelectorAll('.page')].map(p => (p.textContent.match(/LINE \d\d/g) || []).length);
+const capDoc = (lh, n, { high, end = true } = {}) => Buffer.from(['@CT 0', '@PL 55', '@MT 3', '@MB 3', '@PN 1', '@LH ' + lh,
+  ...Array.from({ length: n }, (_, i) => (high === i + 1 ? '\x10' : '') + 'LINE ' + String(i + 1).padStart(2, '0') + (high === i + 1 ? '\x10' : ''))].join('\r\n') + (end ? '\r\n' : '') + '\x1a', 'latin1');
+
+test('a page holds 49 lines, and a high or big line counts as ONE of them (it uses two lines of paper, T602 still counts one)', () => {
+  assert.deepStrictEqual(numbered(render('', capDoc(6, 62))), [49, 13]);
+  assert.deepStrictEqual(numbered(render('T19CAP')), [49, 13]);
+  assert.deepStrictEqual(numbered(render('', capDoc(6, 62, { high: 3 }))), [49, 13]);
+  const big = capDoc(6, 62).toString('latin1').replace('LINE 03', '\x1dLINE 03\x1d');
+  assert.deepStrictEqual(numbered(render('', Buffer.from(big, 'latin1'))), [49, 13]);
+});
+
+test('the lines of 1.5 and double spacing count as 1.5 and 2 lines of the page (T602: 33 + 29 and 25 + 25 + 12 lines)', () => {
+  assert.deepStrictEqual(numbered(render('', capDoc(4, 62))), [33, 29]);
+  assert.deepStrictEqual(numbered(render('', capDoc(3, 62))), [25, 25, 12]);
+});
+
+test('the terminator of the last line starts one more line: if that does not fit, T602 ejects a blank page (49 lines: 2 pages, 48 or no terminator: 1)', () => {
+  const pages = (n, end) => render('', capDoc(6, n, { end })).querySelectorAll('.page').length;
+  assert.strictEqual(pages(49, true), 2);
+  assert.strictEqual(pages(48, true), 1);
+  assert.strictEqual(pages(49, false), 1);
+  const t = render('T20END');
+  assert.deepStrictEqual(numbered(t), [49, 0]);
+});
+
+test('a high line makes the page taller, not longer: the number stands one paper line lower and the sheet is squeezed to the lines that are on it', () => {
+  const pages = [...render('', capDoc(6, 62, { high: 3 })).querySelectorAll('.page')];
+  assert.strictEqual(pages[0].style.getPropertyValue('--c602-lines'), '56');   // 55 lines of the page + the second line of paper of the high line
+  assert.strictEqual(pages[1].style.getPropertyValue('--c602-lines'), '55');
+});
+
+test('the page that T602 ejects after a last line that filled the page is blank: no header, no number', () => {
+  const t = render('', Buffer.from(['@CT 0', '@PL 55', '@MT 3', '@MB 3', '@PN 1', '@HE head #', '@LH 6', ...Array.from({ length: 49 }, (_, i) => 'LINE ' + (i + 1))].join('\r\n') + '\r\n\x1a', 'latin1'));
+  const pages = [...t.querySelectorAll('.page')];
+  assert.strictEqual(pages.length, 2);
+  assert.ok(pages[0].querySelector('.pagenum') && pages[0].querySelector('.header'));
+  assert.strictEqual(pages[1].querySelectorAll('.running').length, 0);
+  assert.strictEqual(pages[1].textContent.trim(), '');
 });

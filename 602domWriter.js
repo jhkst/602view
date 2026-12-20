@@ -94,6 +94,7 @@ class DOMWriter {
         this.currentPageTag = pageTag;
         this.currentClasses = []; //???
         this.pageLinesCounter = 0;
+        this.tallExtra = 0;   // second slots of high/big lines: the page is that much taller, but they do not count against @PL (see newLine)
         this.lineOpen = true;
         this.lineTall = false;
 
@@ -125,14 +126,14 @@ class DOMWriter {
     }
 
     // append a <br> + left margin to the current page and advance the open line
-    #lineBreak(spacing) {
+    #lineBreak(spacing, physicalOnly = false) {
         let tag = this.currentTag;
         if (tag.tagName === 'SPAN') {
             tag = tag.parentElement;
         }
         tag.appendChild(this.doc.createElement('br'));
         tag.appendChild(this.doc.createTextNode(this.#leftMarginSpaces()));
-        this.pageLinesCounter += spacing;
+        if (physicalOnly) this.tallExtra += spacing; else this.pageLinesCounter += spacing;
     }
 
     #closePage() {
@@ -140,10 +141,15 @@ class DOMWriter {
         while (this.currentTag !== this.currentPageTag && this.currentTag.parentElement) {
             this.currentTag = this.currentTag.parentElement;
         }
-        while (this.pageLinesCounter < this.pageLength - 1) {
+        while (this.pageLinesCounter < this.pageLength - 1) {   // counted lines: the number stands on the paper line that follows the second lines of the high ones (measured)
             this.#lineBreak(1);
         }
-        if (this.footer) {
+        if (this.tallExtra > 0) { // the page is taller than @PL lines: the profile squeezes the sheet to what is really on it
+            this.currentPageTag.style.setProperty('--c602-lines', String(this.pageLength + this.tallExtra));
+        }
+        if (this.ejectedBlank) {  // the page that T602 ejects after a last line that filled the page carries nothing, not even a header or a number
+            for (const r of [...this.currentPageTag.querySelectorAll('.running')]) r.remove();
+        } else if (this.footer) {
             this.currentPageTag.appendChild(this.#runningText(this.#expand(this.footer), 'footer'));
         } else if (!this.printOmitPage) {
             // automatic page number: centred in a 65 column text area on the last line
@@ -153,8 +159,13 @@ class DOMWriter {
         }
     }
 
-    endDocument() {
-        if (!this.pagesMade) this.newPage();            // a document without any text (settings only) is one empty page, not nothing
+    endDocument(opts) {
+        if (!this.pagesMade) this.newPage();
+        if (opts && opts.openLine && this.pagesMade && !this.readingHeader) {   // the terminator of the last line starts one more line
+            const pages = this.pagesMade;
+            this.newLine();
+            this.ejectedBlank = this.pagesMade > pages;
+        }            // a document without any text (settings only) is one empty page, not nothing
         if (this.currentPageTag) {
             this.#closePage();
         }
@@ -256,9 +267,9 @@ class DOMWriter {
             return;
         }
         const sp = this.curLineSpacing;
-        if (this.lineTall) { // previous line was high/big: it used a second line
-            this.lineTall = false;
-            if (this.#advance(sp)) return;
+        if (this.lineTall) { // previous line was high/big: its glyphs use a second line of paper, but T602 counts it as ONE line against @PL
+            this.lineTall = false;  // (measured: a page of high lines holds as many lines as a page of normal ones, the paper runs on past the page)
+            this.#lineBreak(sp, true);
         }
         this.#advance(sp);
     }

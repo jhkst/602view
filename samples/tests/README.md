@@ -21,6 +21,8 @@ and `manifest.json` records the driver, the T602 switch and the number of pages.
 | `T15PICT` | `.PI` pictures: TIFF, PCX, BMP, rotation, inverse, left margin; a picture that does not fit moves to the next page | EPS24 LQ |
 | `T16CMD` | lines T602 does not understand: a line starting with `.` is never printed, an unknown `@xx` is printed as text; `.pa` in lowercase breaks the page | EPS9 draft |
 | `T17PG` | `@OP` switches the automatic page number off, `@PG` switches it on again (from the page it stands on, 7 pages) | EPS9 draft |
+| `T19CAP` | 62 numbered lines, the 3rd one high: a page holds 49 lines (a high line counts as one), 2 pages | EPS9 draft |
+| `T20END` | 49 lines, the last one fills the page, and the terminator of the last line makes a blank 2nd page | EPS9 draft |
 | `T18MERGE` | a form with `@DF T18MERGE.DBF` (file next to it): 3 records, field widths, overflow into blanks, dates, logical values; 3 pages. The printout comes from a T602 build with K602 support | EPS9 draft |
 
 ## Two sets of printouts

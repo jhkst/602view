@@ -95,7 +95,10 @@ class T602Reader {
 
     render(documentWriter) {
         this.lineFileReader.onNextLine(line => this.#processLine(line, documentWriter));
-        if (documentWriter.endDocument) documentWriter.endDocument();
+        // the line terminator in front of the end mark starts one more line, and a line that does not fit makes the page that T602 ejects
+        // (measured: a file whose last text line is the last that fits and that ends with a terminator is printed with a blank page after it)
+        if (this.lineFileReader.lastEnded && documentWriter.endDocument) documentWriter.endDocument({ openLine: true });
+        else if (documentWriter.endDocument) documentWriter.endDocument();
     }
 
     setCharsetMode(charsetMode) {
@@ -338,6 +341,7 @@ class LineFileReader {
             line.pop();
         }
         line.softEnd = ended && prevCh !== 13; // ended by LF alone
+        this.lastEnded = ended;                 // the last line of the file has its terminator
 
         return line;
     }

@@ -67,6 +67,8 @@ for name, m in manifest.items():
     for pi, png in enumerate(pngs):
         r = raster_lines(png, pitch)
         o = ours[pi] if pi < len(ours) else []
+        if not r and not o:
+            print(f'{name} p{pi+1}: OK  (a blank page on both sides)'); continue
         if not r or not o:
             print(f'{name} p{pi+1}: raster lines {len(r)}, our lines {len(o)}'); problems += 1; continue
         ours_by_row = {i: (a, b) for i, a, b in o}
