@@ -56,7 +56,7 @@ KNOWN_PAGES = {
     ('T15PICT', 1): 'pictures (rasters of images, the text export has only a marker)', ('T15PICT', 2): 'pictures',
 }
 if not os.path.isdir(os.path.join(S, 'print')):
-    sys.exit('samples/tests/print/ (printouts of the original T602) is not in the repository: make it with tools/dos/print_samples.py, see samples/tests/README.md')
+    sys.exit('samples/tests/print/ (printouts of the original T602) is not in the repository, see samples/tests/README.md')
 problems = 0
 unexpected = 0
 for name, m in manifest.items():

@@ -1,4 +1,4 @@
-// Documents written by the editor Text602 1.00 itself (typed and saved in the original in DOSBox-X, samples/v100). A 1.00 file has no @CT, @LM, @RM or @TB
+// Documents written by the editor Text602 1.00 itself (typed and saved in the original in an emulator, samples/v100). A 1.00 file has no @CT, @LM, @RM or @TB
 // (the program does not know them), but always @PL @MT @MB @HM @FM @PO @OP and @LH, whose number is padded: "@LH  4".
 const test = require('node:test');
 const assert = require('node:assert');

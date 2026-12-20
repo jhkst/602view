@@ -66,8 +66,8 @@
   <section>
     <div class="cards">
       <div class="card"><h3><span lang="en">Faithful to the original</span><span lang="cs">Věrné originálu</span></h3>
-        <p lang="en">Page length, margins, <code>@HE</code>/<code>@FO</code>, page numbers, line spacing, <code>@CP</code>, high and wide text, tabs and soft hyphens follow what the original Text602 3.1 did. All character tables were checked against the original.</p>
-        <p lang="cs">Délka strany, okraje, <code>@HE</code>/<code>@FO</code>, čísla stran, řádkování, <code>@CP</code>, vysoké a široké písmo, tabulátory i měkké pomlčky odpovídají originálnímu Textu602 3.1. Všechny znakové tabulky jsou ověřené proti originálu.</p></div>
+        <p lang="en">Page length, margins, <code>@HE</code>/<code>@FO</code>, page numbers, line spacing, <code>@CP</code>, high and wide text and soft hyphens follow what the original Text602 3.1 did. All character tables were checked against the original.</p>
+        <p lang="cs">Délka strany, okraje, <code>@HE</code>/<code>@FO</code>, čísla stran, řádkování, <code>@CP</code>, vysoké a široké písmo i měkké pomlčky odpovídají originálnímu Textu602 3.1. Všechny znakové tabulky jsou ověřené proti originálu.</p></div>
       <div class="card"><h3><span lang="en">Code pages</span><span lang="cs">Znakové sady</span></h3>
         <p lang="en">KEYBCS2 (Kamenický), Latin 2 and KOI8-CS, each in Latin and in Cyrillic (<code>/r</code>) mode.</p>
         <p lang="cs">KEYBCS2 (Kamenický), Latin 2 a KOI8-CS, každá v latince i v azbuce (režim <code>/r</code>).</p></div>
@@ -75,14 +75,14 @@
         <p lang="en">A clean reading view by default, or the look of an Epson 9/24 pin, LaserJet, Canon, BubbleJet, StarJet, the T602 editor window, or plain ASCII. Print gives one A4 sheet per page.</p>
         <p lang="cs">Ve výchozím stavu čistý čtecí vzhled, nebo vzhled Epsonu 9/24 jehel, LaserJetu, Canonu, BubbleJetu, StarJetu, okna editoru T602 či prostého ASCII. Tisk dává jeden list A4 na stranu.</p></div>
       <div class="card"><h3><span lang="en">Pictures</span><span lang="cs">Obrázky</span></h3>
-        <p lang="en"><code>.PI</code> pictures in TIFF (also LZW, PackBits and fax compression), PCX and BMP. Select the pictures together with the document.</p>
-        <p lang="cs">Obrázky <code>.PI</code> ve formátu TIFF (i LZW, PackBits a faxová komprese), PCX a BMP. Obrázky vyberte spolu s dokumentem.</p></div>
+        <p lang="en"><code>.PI</code> pictures in TIFF (also LZW, PackBits and fax compression), PCX, DCX, BMP, GIF, TGA and WPG, and PNG, JPEG and WebP. Select the pictures together with the document.</p>
+        <p lang="cs">Obrázky <code>.PI</code> ve formátu TIFF (i LZW, PackBits a faxová komprese), PCX, DCX, BMP, GIF, TGA a WPG, a také PNG, JPEG a WebP. Obrázky vyberte spolu s dokumentem.</p></div>
       <div class="card"><h3><span lang="en">Private</span><span lang="cs">Soukromé</span></h3>
         <p lang="en">The file is read and drawn by your browser. It never leaves your computer.</p>
         <p lang="cs">Soubor čte a kreslí váš prohlížeč. Z počítače nikam neodchází.</p></div>
       <div class="card"><h3><span lang="en">Command line</span><span lang="cs">Příkazová řádka</span></h3>
-        <p lang="en"><code>602view</code> converts to text, HTML, PDF or PNG with the same engine.</p>
-        <p lang="cs"><code>602view</code> převádí na text, HTML, PDF nebo PNG stejným jádrem.</p></div>
+        <p lang="en"><code>602view</code> converts to text, HTML, PDF, SVG or PNG with the same engine, without a browser.</p>
+        <p lang="cs"><code>602view</code> převádí na text, HTML, PDF, SVG nebo PNG stejným jádrem, bez prohlížeče.</p></div>
     </div>
   </section>
 
@@ -107,15 +107,6 @@ node bin/602view.js dopis.602 -o dopis.html          # one self-contained HTML f
 node bin/602view.js dopis.602 -o dopis.pdf -p a4-paper
 node bin/602view.js -c ruska.602 -o ruska.txt        # Cyrillic mode
 node bin/602view.js --help</pre>
-  </section>
-
-  <section>
-    <h2><span lang="en">How it was checked</span><span lang="cs">Jak je to ověřené</span></h2>
-    <table>
-      <tr><td><span lang="en">Original program</span><span lang="cs">Původní program</span></td><td><span lang="en">The original Text602 3.1 was run in an emulator and driven by script: character tables (screen and print), page layout, headers and footers, <code>@CP</code>, line spacing and pictures were measured, not guessed.</span><span lang="cs">Originální Text602 3.1 běžel v emulátoru řízeném skriptem: znakové tabulky (obrazovka i tisk), rozvržení stránky, hlavičky a patičky, <code>@CP</code>, řádkování a obrázky se měřily, ne odhadovaly.</span></td></tr>
-      <tr><td><span lang="en">Test documents</span><span lang="cs">Testovací dokumenty</span></td><td><span lang="en">The synthetic test documents were printed by the original and must give the same pages here (they are in the repository).</span><span lang="cs">Syntetické testovací dokumenty vytiskl originál a tady musí dát stejné strany (jsou v repozitáři).</span></td></tr>
-      <tr><td><span lang="en">Automated tests</span><span lang="cs">Automatické testy</span></td><td><span lang="en">More than 200 tests, including picture decoders checked against files written by libtiff and ImageMagick.</span><span lang="cs">Více než 200 testů, včetně dekodérů obrázků ověřených proti souborům zapsaným knihovnami libtiff a ImageMagick.</span></td></tr>
-    </table>
   </section>
 </main>
 <footer>

@@ -17,7 +17,7 @@ function buildDbf(fields, records, enc = 'latin1') {
   return toBuf(Buffer.concat([h, body, Buffer.from([0x1A])]));
 }
 
-// ---- what the printout of the original T602 looks like (inked columns of every line, tools/dos/inkmask.py)
+// ---- what the printout of the original T602 looks like (inked columns of every line)
 const MASKS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 't602-merge-masks.json'), 'utf8'));
 
 function pagesOf(w) {                                   // the recorded text as pages of lines

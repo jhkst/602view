@@ -16,7 +16,6 @@
 |---|---|---|
 | **jsdom** and its dependencies | development only: the tests compare the small DOM of the converter with it; it is not part of the package | MIT and others; see `node_modules/*/LICENSE` after `npm install` |
 | Google Chrome / Chromium, `pdftotext` and `pdftoppm` (poppler), ImageMagick | optional: `--engine chrome`, comparing the engines, `npm run render-samples` | their own licenses; nothing of them is distributed here |
-| DOSBox-X, Xvfb, xdotool | only the maintainer tools in `tools/dos/` that drive the original program | their own licenses; nothing of them is distributed here |
 
 ## Text602 and Software602
 

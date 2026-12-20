@@ -1,7 +1,7 @@
 # The Text602 format and how Text602 prints it
 
-What 602view implements, as found out from the original program: Text602 3.1 (`T602.EXE`) was driven by script in DOSBox-X and what it
-showed on screen and printed to PNG was measured (`tools/dos/`). Where the program and the descriptions of other converters differed,
+What 602view implements, as found out from the original program: Text602 3.1 (`T602.EXE`) was driven by script in an emulator and what it
+showed on screen and printed to PNG was measured. Where the program and the descriptions of other converters differed,
 the program was followed. The measurements the tests rely on are stored as hashes and ink masks in `test/fixtures/`.
 
 ## File
@@ -25,7 +25,7 @@ A value above 2 prints like 2, a negative or a non numeric one like 0. Text602 s
 letters in place of the Czech ones (Cyrillic mode, printer drivers `EPSR9_*.DST` and `EPSR24*.DST`, "AZBUKA").
 
 The glyph of every byte 0x80-0xFF was compared with the tables in all six modes (3 code pages x Latin / Cyrillic), on screen and in print
-(`test/glyphs.test.js`, fixtures `t602-screen-glyphs.json` and `t602-print-glyphs.json`):
+(`test/glyphs.test.js`, fixtures `t602-glyphs.json` (screen) and `t602-print-glyphs.json` (print)):
 * Text602 draws its own screen font, so some positions look "wrong" against the standard tables (0xB0-0xBC show `çÇù … ßÆØÅæøå`, there is no double line box drawing,
   0xED, 0xF0 and 0xBD show φ, not ø). The tables follow the program, not cp852 or Kamenický as published.
 * A character that the table has prints as that character, and equal characters print equal glyphs.
@@ -174,19 +174,3 @@ Printed by 1.00 the layout equals 3.1 (page length, margins, `@LH`, header and f
 
 `.DST` files are plain text (`GRAFIKA`, `FONT`, `STARTG`, `INIT`, `RESET`, `POSUN*`, `KOD`, ...), described in `CTI_MATD.602` shipped with Text602. `node tools/dst-survey.js <dir>` lists what a set of them can do;
 the capabilities (which styles a printer has, what user fonts 1-6 mean) are the basis of the printer profiles in `602profiles.js`.
-
-## Reproducing the measurements
-
-`tools/dos/` drives your own copy of Text602 headless (Xvfb, dosbox-x, xdotool, ImageMagick):
-
-| Script | Purpose |
-|---|---|
-| `session.sh` | start the program with a document, send keys, take screenshots, stop; LPT1 goes to the DOSBox printer emulation which writes PNG pages |
-| `print.sh`, `print_samples.py` | print one document, or all of `samples/tests` (`T602_FLAGS=/r` for Cyrillic mode) |
-| `print_v1.sh` | the same for version 1.00 (its printer driver path is baked into the EXE: the folder must be called `TEXT`) |
-| `print_merge.sh` | print a form with the K602 build |
-| `pageinfo.py`, `inkmask.py` | line positions and the masks of occupied cells of a printout |
-| `make-glyph-docs.py`, `glyphs.py`, `printglyphs.py` | the glyph tables of the screen and of the printout |
-
-The virtual paper of the DOSBox printer must be taller than `@PL` lines x 30 px (150 dpi), or the emulation adds page breaks of its own. The 9-pin driver draws pictures as strips; `EPS24_LG` draws them
-whole. `tools/compare-layout.py` reduces every printout of `samples/tests/print/` to text lines and compares them with the rendering of 602view.

@@ -2,7 +2,7 @@
 
 Synthetic T602 documents (all text is original or a public pangram, nothing comes from real documents), made by
 `node tools/make-samples.js` and `python3 tools/make-sample-pictures.py samples/tests`. Each one was **printed with the original
-Text602 3.1** (DOSBox-X, Epson printer emulation, 150 dpi PNG) with `tools/dos/print_samples.py`; the printouts are made locally into `print/<NAME>/pageN.png` (this folder is **not in the repository**: see below)
+Text602 3.1** (in an emulator, Epson printer emulation, 150 dpi PNG); the printouts are made locally into `print/<NAME>/pageN.png` (this folder is **not in the repository**: see below)
 and `manifest.json` records the driver, the T602 switch and the number of pages. `test/samples.test.js` makes our rendering agree with them.
 
 | Document | What it shows | T602 setup |
@@ -24,8 +24,7 @@ and `manifest.json` records the driver, the T602 switch and the number of pages.
 | `T18MERGE` | a form with `@DF T18MERGE.DBF` (file next to it): 3 records, field widths, overflow into blanks, dates, logical values; 3 pages. The printout comes from a T602 build with K602 support | EPS9 draft |
 
 ## Two sets of printouts
-* `print/` - printed by the **original Text602** (the standard 602view reproduces). **Not in the repository**: the printer fonts of Text602 draw them. Make them with a copy of Text602 3.1:
-  `python3 tools/dos/print_samples.py <T602 dir> samples/tests <out>`. `tools/compare-layout.py` and the page-count check of `test/samples.test.js` use them when present. The page counts are in
+* `print/` - printed by the **original Text602** (the standard 602view reproduces). **Not in the repository**: the printer fonts of Text602 draw them. `tools/compare-layout.py` and the page-count check of `test/samples.test.js` use them when present. The page counts are in
   `manifest.json`, the masks and hashes derived from the printouts are in `test/fixtures/`.
 * `print-viewer/` - printed by **this program** (profile Clean, A4, 100 dpi grey PNG): regression references for the look of its own print. `npm run render-samples` rewrites them,
   `npm run check-render` compares a fresh rendering with them and checks the page counts against `manifest.json` (needs the `playwright` package with Chrome or Chromium, `pdftoppm` and

@@ -218,6 +218,16 @@ test('a missing picture gets the placeholder class, a shown picture does not', (
   assert.ok(shown.querySelector('img'));
 });
 
+test('a picture that is not shown says why in its frame and in the tooltip', () => {
+  const el = document.createElement('div');
+  new T602Reader(toBuf('.PI A.TGA,5,20,0\n.PI B.TIF,5,20,0\n')).render(new DOMWriter(el, { pictureUrl: () => null, pictureNote: n => n === 'A.TGA' ? 'Text602 does not work with colour pictures' : null }));
+  const [a, b] = el.querySelectorAll('.picture');
+  assert.strictEqual(a.querySelector('.pictureNote').textContent, 'Text602 does not work with colour pictures');
+  assert.strictEqual(a.title, 'A.TGA: Text602 does not work with colour pictures');
+  assert.strictEqual(b.querySelector('.pictureNote'), null);
+  assert.strictEqual(b.title, 'B.TIF');
+});
+
 test('a rotated picture: 90/270 swap the box (class + centring), 180 does not', () => {
   const img = deg => renderPic('.PI A.TIF,5,20,0,' + deg, () => 'blob:x').querySelector('img');
   assert.strictEqual(img(90).className, 'rot90');

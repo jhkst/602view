@@ -13,6 +13,7 @@ class DOMWriter {
         this.advanceEm = options.advanceEm || 0.6; // width of a character in em, used when the layout cannot be measured
         this.userScaleX = options.userScaleX || {}; // { user2: 2 }: user fonts that the profile draws wider (used when the layout cannot be measured)
         this.pictureUrl = options.pictureUrl || null; // (file name) => url of a picture the browser can show, or null
+        this.pictureNote = options.pictureNote || null; // (file name) => why the picture is not shown (printed in its frame), or null
         this.allTagClass = 'c602';
         this.parent = parent;
         
@@ -306,6 +307,14 @@ class DOMWriter {
             box.appendChild(img);
         } else {
             box.classList.add('placeholder');
+            const note = this.pictureNote ? this.pictureNote(pic.file) : null;
+            if (note) {
+                box.title = pic.file + ': ' + note;
+                const why = this.doc.createElement('span');
+                why.className = 'pictureNote';
+                why.textContent = note;
+                box.appendChild(why);
+            }
         }
         const label = this.doc.createElement('span');
         label.className = 'pictureLabel';

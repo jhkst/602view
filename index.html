@@ -4,18 +4,89 @@
     <meta charset="UTF-8">
     <title>T602 File Viewer</title>
     <style>
-        body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; color: #20242b; }
-        #control { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 14px; background: #f7f8fa; border-bottom: 1px solid #d9dee6; }
-        #control select, #control button { font: inherit; }
-        body.dropping #content { outline: 3px dashed #2b5d8a; outline-offset: -10px; }
-        #content {
-            width: auto;
-            height: calc(100vh - 52px);
-            overflow: auto;
-            padding: 18px 12px 40px;
-            box-sizing: border-box;
-            background: #e6eaf0;
+        :root { color-scheme: light dark; --bg: #e6eaf0; --bar: #ffffff; --line: #d9dee6; --ink: #20242b; --muted: #5d6675; --accent: #2b5d8a; --accent-ink: #ffffff; --field: #ffffff; --card: #ffffff; --shadow: 0 12px 32px rgba(20, 30, 50, .18); }
+        @media (prefers-color-scheme: dark) { :root { --bg: #14171c; --bar: #1d2128; --line: #323945; --ink: #e6e9ee; --muted: #9aa4b2; --accent: #6aa5da; --accent-ink: #0d1520; --field: #262c35; --card: #1d2128; --shadow: 0 12px 32px rgba(0, 0, 0, .5); } }
+        html { height: 100%; }
+        body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+        [hidden] { display: none !important; }
+        .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+        /* the bar */
+        #control { position: relative; z-index: 5; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; box-sizing: border-box; background: var(--bar); border-bottom: 1px solid var(--line); }
+        .brand { display: flex; align-items: center; gap: 8px; margin-right: 4px; font-weight: 600; letter-spacing: .2px; white-space: nowrap; }
+        .brand img { width: 24px; height: 24px; }
+        #control > * { flex: none; }
+        #control > .grow { flex: 1 1 0; min-width: 0; }
+        #control > select { flex: 0 1 auto; min-width: 0; }
+        .btn, #control select { box-sizing: border-box; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--ink); font: inherit; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; cursor: pointer; white-space: nowrap; user-select: none; }
+        .btn:hover { border-color: var(--muted); }
+        .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+        .btn.primary:hover { filter: brightness(1.08); }
+        .btn svg { flex: none; }
+        #control select { padding: 0 8px; max-width: 230px; cursor: pointer; }
+        .btn:focus-visible, #control select:focus-visible, .btn:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .caption { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+        #fileName { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+        #fileName:empty { display: none; }
+
+        /* Latin | Cyrillic */
+        .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+        .seg label { position: relative; display: flex; align-items: center; height: 32px; padding: 0 12px; color: var(--muted); cursor: pointer; background: var(--field); }
+        .seg label + label { border-left: 1px solid var(--line); }
+        .seg label:has(input:checked) { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+        .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+        .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+        .seg .short { display: none; }
+
+        /* the menu with the options that are changed rarely */
+        #more { position: relative; }
+        #more > summary { list-style: none; width: 34px; padding: 0; font-size: 18px; line-height: 1; }
+        #more > summary::-webkit-details-marker { display: none; }
+        .more-panel { position: absolute; right: 0; top: calc(100% + 10px); width: 340px; max-width: calc(100vw - 24px); box-sizing: border-box; display: grid; gap: 16px; padding: 16px; background: var(--bar); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+        .more-panel:empty { display: none; }
+        .more-panel .row { display: grid; gap: 6px; }
+        .more-panel .help { margin: 0; color: var(--muted); font-size: 13px; }
+        .more-panel .check { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+        .more-panel input[type=file] { max-width: 100%; font: inherit; }
+        #fontNote { color: #a15c00; }
+        #fontReset { height: 28px; justify-self: start; }
+        #moreMoved { display: contents; }
+        #moreMoved > * { width: 100%; max-width: none; }
+        #moreMoved #printBtn .txt { display: inline; }
+
+        /* the page and the empty screen */
+        #content { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-gutter: stable; box-sizing: border-box; padding: 18px 12px 40px; background: var(--bg); }
+        @media screen { #content .page { zoom: var(--fit, 1); } }
+        #empty { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; place-items: center; padding: 24px 16px; }
+        #empty .card { box-sizing: border-box; width: 100%; max-width: 540px; padding: 28px 28px 24px; background: var(--card); border: 2px dashed var(--line); border-radius: 16px; text-align: center; }
+        #empty h1 { margin: 0 0 8px; font-size: 22px; }
+        #empty p { margin: 0 0 18px; color: var(--muted); }
+        #empty .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        #empty .examples { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+        #empty .examples .caption { display: block; margin-bottom: 10px; }
+        #empty .foot { margin: 18px 0 0; font-size: 12px; }
+        #empty a { color: var(--accent); }
+        body.has-doc #empty { display: none; }
+        body:not(.has-doc) #content { display: none; }
+        body.dropping #content { outline: 3px dashed var(--accent); outline-offset: -10px; }
+        body.dropping #empty .card { border-color: var(--accent); }
+
+        @media (max-width: 900px) {
+            .brand .name, #printBtn .txt, #fileName, .caption.inline { display: none; }
+            #examples { max-width: 150px; }
         }
+        @media (max-width: 600px) {
+            #control { gap: 8px; padding: 0 10px; }
+            .seg label { padding: 0 9px; }
+            .seg .long { display: none; }
+            .seg .short { display: inline; }
+            #control select { max-width: 150px; min-width: 0; }
+            #more { position: static; }
+            .more-panel { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none; max-height: 75vh; overflow: auto; border-radius: 14px 14px 0 0; border-width: 1px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+            #empty .card { padding: 22px 16px 18px; }
+        }
+        @media print { body { display: block !important; height: auto !important; } #empty { display: none !important; } }
     </style>
     <link rel="stylesheet" href="602.css">
     <link rel="manifest" href="602view.webmanifest">
@@ -23,17 +94,51 @@
     <meta name="theme-color" content="#2b5d8a">
 </head>
 <body>
-    <div id="control">
-    <select id="examples" title="Open an example document" hidden><option value="">Examples...</option></select>
-    <input type="file" id="fileInput" multiple title="Select the document (and optionally the pictures and the .DBF data file it uses)">
-    <input type="radio" id="latin" name="charsetMode" value="latin" checked><label for="latin">Latin</label><input type="radio" id="cyrillic" name="charsetMode" value="cyrillic"><label for="cyrillic">Cyrillic</label>    
-    <!-- <input type="radio" id="html" name="outputMode" value="html" checked> HTML <input type="radio" id="svg" name="outputMode" value="svg"> SVG -->
-    <label title="Use your own font file (TTF, OTF, WOFF, WOFF2; monospaced fonts keep the columns)">Font: <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2"></label><button id="fontReset" hidden title="Back to the font of the printer profile">&times;</button><span id="fontNote" style="color:#a15c00"></span>
-    <label title="Show only the pictures the original Text602 3.1 shows (black and white, 1 bit); the others stay a framed placeholder"><input type="checkbox" id="t602Pictures"> as Text602</label>
-    <label for="profile">Printer:</label> <select id="profile"></select>
-    <button onclick="window.print()">Print</button>
-    </div>
+    <header id="control">
+        <div class="brand"><img src="icon.svg" alt=""><span class="name">602view</span></div>
+        <label class="btn primary" title="Select the document (and optionally the pictures and the .DBF data file it uses)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="txt">Open</span><input type="file" id="fileInput" class="sr-only" multiple></label>
+        <span id="fileName"></span>
+        <select id="examples" title="Open an example document" aria-label="Examples" hidden><option value="">Examples...</option></select>
+        <span class="grow"></span>
+        <label class="caption inline" for="profile">Printer</label>
+        <select id="profile" aria-label="Printer"></select>
+        <div class="seg" role="radiogroup" aria-label="Character set mode">
+            <label title="Latin letters (the default mode of Text602)"><input type="radio" id="latin" name="charsetMode" value="latin" checked><span class="long">Latin</span><span class="short">Lat</span></label>
+            <label title="Cyrillic letters (Text602 started with the /r switch)"><input type="radio" id="cyrillic" name="charsetMode" value="cyrillic"><span class="long">Cyrillic</span><span class="short">Cyr</span></label>
+        </div>
+        <button id="printBtn" class="btn" type="button" title="Print: one A4 sheet per Text602 page"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg><span class="txt">Print</span></button>
+        <details id="more">
+            <summary class="btn" title="More options" aria-label="More options">&#8943;</summary>
+            <div class="more-panel">
+                <div id="moreMoved"></div>
+                <div class="row">
+                    <span class="caption">Font</span>
+                    <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" aria-label="Font file">
+                    <button id="fontReset" class="btn" type="button" hidden title="Back to the font of the printer profile">Use the printer's font</button>
+                    <span id="fontNote"></span>
+                    <p class="help">Your own font file (TTF, OTF, WOFF, WOFF2) instead of the font of the printer. A monospaced font keeps the columns. Nothing is uploaded.</p>
+                </div>
+                <div class="row">
+                    <label class="check" title="Show only the pictures the original Text602 3.1 shows (black and white, 1 bit); the others stay a framed placeholder"><input type="checkbox" id="t602Pictures"> Pictures as Text602</label>
+                    <p class="help">Draw only the pictures the original Text602 3.1 shows (black and white, 1 bit). Every other picture gets a frame that says why.</p>
+                </div>
+                <div class="row">
+                    <span class="caption">This printer</span>
+                    <p class="help" id="profileInfo"></p>
+                </div>
+            </div>
+        </details>
+    </header>
     <div id="notice" hidden></div>
+    <main id="empty">
+        <div class="card">
+            <h1>Open a Text602 document</h1>
+            <p>Drop a <code>.602</code> file anywhere on this page, or choose it. The pictures of its <code>.PI</code> lines and the <code>.DBF</code> of a form can be chosen together with it. The file is read in your browser; nothing is uploaded.</p>
+            <div class="actions"><label class="btn primary" for="fileInput"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Open a file</span></label></div>
+            <div class="examples" id="exampleBox" hidden><span class="caption">Or try an example</span><div class="actions" id="exampleButtons"></div></div>
+            <p class="foot"><a href="https://github.com/jhkst/602view">602view on GitHub</a></p>
+        </div>
+    </main>
     <div id="content"></div>
     <script src="602reader.js"></script>
     <script src="602domWriter.js"></script>
@@ -43,6 +148,7 @@
     <script>
         let lastBuffer = null;
         const content = document.getElementById('content');
+        const fileName = document.getElementById('fileName');
         const profileSelect = document.getElementById('profile');
         for (const p of T602Profiles.list()) {
             const o = document.createElement('option');
@@ -118,6 +224,7 @@
         // Several files may be chosen: the document plus pictures used by .PI lines (matched by file name).
         // BMP/PNG/GIF/JPEG are shown by the browser; T602 TIF and PCX pictures are decoded by 602images.js.
         let pictures = new Map();
+        let pictureNotes = new Map();   // upper case file name -> why the picture is not shown ("as Text602", or a file that cannot be read)
         let dataFiles = new Map();      // .DBF files by upper case name: forms with @DF are merged with them (602merge.js)
         const DATA_EXT = /\.dbf$/i;
         const IMAGE_EXT = /\.(bmp|png|gif|jpe?g|webp|tiff?|pcx|tga|dcx|wpg)$/i;
@@ -125,10 +232,10 @@
         let lastFiles = null;
         const t602Pictures = document.getElementById('t602Pictures');
         t602Pictures.addEventListener('change', () => { if (lastFiles) loadFiles(lastFiles); });
-        async function pictureUrl(file) {
+        async function pictureUrl(file, notes) {
             if (t602Pictures.checked) {                       // only what the original Text602 shows (602images.js t602Shows)
                 const why = T602Images.t602Shows(file.name, await file.arrayBuffer());
-                if (why) { console.info('Picture', file.name, 'is not shown:', why); return null; }
+                if (why) { console.info('Picture', file.name, 'is not shown:', why); notes.set(file.name.toUpperCase(), why); return null; }
             }
             const faithful = t602Pictures.checked;
             if (!T602Images.needsDecoder(file.name) && !(faithful && /\.bmp$/i.test(file.name))) return URL.createObjectURL(file);
@@ -136,6 +243,7 @@
                 return await T602Images.toBlobUrl(T602Images.decode(file.name, await file.arrayBuffer(), { t602: faithful }));
             } catch (e) {
                 console.warn('Picture', file.name, 'cannot be shown:', e.message);
+                notes.set(file.name.toUpperCase(), 'cannot be shown: ' + e.message);
                 return null; // the writer then shows the framed placeholder
             }
         }
@@ -150,10 +258,15 @@
             lastFiles = files;
             const buffer = await doc.arrayBuffer();
             dataFiles = new Map(await Promise.all(files.filter(f => f !== doc && DATA_EXT.test(f.name)).map(async f => [f.name.toUpperCase(), await f.arrayBuffer()])));
-            const urls = await Promise.all(files.filter(f => f !== doc && !DATA_EXT.test(f.name)).map(async f => [f.name.toUpperCase(), await pictureUrl(f)]));
+            const notes = new Map();
+            const urls = await Promise.all(files.filter(f => f !== doc && !DATA_EXT.test(f.name)).map(async f => [f.name.toUpperCase(), await pictureUrl(f, notes)]));
             pictures.forEach(url => URL.revokeObjectURL(url));
             pictures = new Map(urls.filter(([, url]) => url));
+            pictureNotes = notes;
             lastBuffer = buffer;
+            document.body.classList.add('has-doc');
+            fileName.textContent = doc.name + (files.length > 1 ? ' +' + (files.length - 1) : '');
+            fileName.title = files.map(f => f.name).join(', ');
             show();
         }
 
@@ -190,6 +303,16 @@
                 examples.appendChild(o);
             }
             examples.hidden = false;
+            const box = document.getElementById('exampleButtons');
+            for (const name of ['T05STYLE', 'T06PAGES', 'T15PICT', 'T04CYR']) {
+                const ex = list.find(e => e.name === name);
+                if (!ex) continue;
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn'; b.textContent = ex.title[lang]; b.title = ex.name;
+                b.addEventListener('click', () => { examples.value = 'samples/tests/' + ex.name + '.602'; examples.dispatchEvent(new Event('change')); });
+                box.appendChild(b);
+            }
+            document.getElementById('exampleBox').hidden = !box.children.length;
         }).catch(() => { /* no examples next to this page */ });
         examples.addEventListener('change', () => {
             const o = examples.selectedOptions[0];
@@ -202,7 +325,7 @@
             if (q.get('profile') && T602Profiles.list().some(p => p.id === q.get('profile'))) profileSelect.value = q.get('profile');
             if (q.get('cyr') === '1') document.getElementById('cyrillic').checked = true;
             if (q.get('t602pic') === '1') t602Pictures.checked = true;
-            if (q.get('doc')) loadFromUrl(q.get('doc')).catch(e => { content.textContent = e.message; });
+            if (q.get('doc')) loadFromUrl(q.get('doc')).catch(e => { document.body.classList.add('has-doc'); content.textContent = e.message; });
         }
 
         // (re)render the loaded document with the chosen printer profile and charset mode
@@ -212,7 +335,7 @@
             const profile = T602Profiles.apply(content, profileSelect.value, userFont || undefined);
             const charsetModeValue = document.querySelector('input[name="charsetMode"]:checked').value;
             const charsetMode = charsetModeValue === 'cyrillic' ? CharsetMode.CYRILLIC : CharsetMode.LATIN;
-            const documentWriter = new DOMWriter(content, { charFilter: profile.stripDiacritics ? T602Profiles.plainChar : null, leftColumns: profile.leftColumns, pictureUrl: name => pictures.get(String(name).split(/[\\/]/).pop().toUpperCase()) || null });
+            const documentWriter = new DOMWriter(content, { charFilter: profile.stripDiacritics ? T602Profiles.plainChar : null, leftColumns: profile.leftColumns, pictureUrl: name => pictures.get(String(name).split(/[\\/]/).pop().toUpperCase()) || null, pictureNote: name => pictureNotes.get(String(name).split(/[\\/]/).pop().toUpperCase()) || null });
             const notice = document.getElementById('notice');
             notice.hidden = true;
             try {
@@ -226,12 +349,43 @@
                 const t602Reader = new T602Reader(buffer);
                 t602Reader.setCharsetMode(charsetMode);
                 t602Reader.render(documentWriter);
+                fit();
             } catch (e) {
                 if (!(e instanceof NotT602Error) && !/dBase/.test(e.message)) throw e;
                 content.textContent = e.message;      // e.g. a 602Text (OLE2) document under the .602 extension
                 content.classList.add('error');
             }
         }
+
+        // ---- the bar: the menu, a narrow window, the sheet fitted to the window
+        const more = document.getElementById('more');
+        document.addEventListener('click', e => { if (more.open && !more.contains(e.target)) more.open = false; });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && more.open) { more.open = false; more.querySelector('summary').focus(); } });
+        document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+        const profileInfo = document.getElementById('profileInfo');
+        const describeProfile = () => { const p = T602Profiles.list().find(p => p.id === profileSelect.value); profileInfo.textContent = p ? p.description : ''; };
+        profileSelect.addEventListener('change', describeProfile);
+        describeProfile();
+
+        // on a narrow window the examples and the print button move into the menu
+        const movable = ['examples', 'printBtn'].map(id => { const el = document.getElementById(id); const marker = document.createComment(id); el.before(marker); return { el, marker }; });
+        const narrow = matchMedia('(max-width: 600px)');
+        const place = () => movable.forEach(m => narrow.matches ? document.getElementById('moreMoved').appendChild(m.el) : m.marker.after(m.el));
+        narrow.addEventListener('change', place);
+        place();
+
+        // a sheet wider than the window is shrunk to fit (screen only; the printout is not touched)
+        function fit() {
+            content.style.setProperty('--fit', '1');
+            const page = content.querySelector('.c602.page');
+            if (!page) return;
+            const cs = getComputedStyle(content);
+            const room = content.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const width = page.getBoundingClientRect().width;
+            if (width > room && room > 0) content.style.setProperty('--fit', (room / width).toFixed(4));
+        }
+        new ResizeObserver(fit).observe(content);
     </script>
 </body>
 </html>

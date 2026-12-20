@@ -1,5 +1,5 @@
 // The synthetic sample documents (samples/tests, made by tools/make-samples.js) were printed by the ORIGINAL T602 3.1
-// (tools/dos/print_samples.py; reference PNGs in samples/tests/print, kept out of the repository). We must reproduce what T602 did with them.
+// (reference PNGs in samples/tests/print, kept out of the repository). We must reproduce what T602 did with them.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

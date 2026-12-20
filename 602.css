@@ -84,6 +84,7 @@
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; background: #fff;   /* stretched to rows x columns, as Text602 does */
 }
 .c602.picture .pictureLabel { position: absolute; left: 3px; top: 1px; font-size: .6em; line-height: 1.2; opacity: .7; }
+.c602.picture .pictureNote { position: absolute; left: 3px; top: 1.5em; right: 3px; font-size: .55em; line-height: 1.2; opacity: .7; overflow: hidden; }
 .c602.picture img ~ .pictureLabel { display: none; }
 /* a picture turned by 90 or 270 degrees swaps width and height, so it still fits into the box */
 .c602.picture img.rot90, .c602.picture img.rot270 {

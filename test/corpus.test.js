@@ -31,7 +31,7 @@ test('private corpus: all documents render without exceptions', { skip: !dir && 
   assert.deepStrictEqual(bad, []);
 });
 
-// Page counts printed by the ORIGINAL T602 3.1 (tools/dos/print.sh) for documents shipped with it.
+// Page counts printed by the ORIGINAL T602 3.1 (measured in the original) for documents shipped with it.
 const { JSDOM } = require('jsdom');
 const EXPECTED_PAGES = { 'S602/T602_31/CTI_T602.602': 2, 'S602/T602_31/CTI_MATD.602': 27 };
 test('private corpus: page counts equal original T602 print', { skip: !dir && 'set T602_CORPUS' }, () => {

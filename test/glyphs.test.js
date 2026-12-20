@@ -1,5 +1,5 @@
 // Ground truth: glyph hashes cut from screenshots of the ORIGINAL T602.EXE 3.1 running in
-// DOSBox-X (tools/dos/*). Within one mode (charset x latin/cyrillic) two bytes must show the
+// an emulator. Within one mode (charset x latin/cyrillic) two bytes must show the
 // same glyph exactly when our table maps them to the same Unicode character.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -57,7 +57,7 @@ test('table sizes', () => {
   for (const m of Object.values(CharsetTable)) for (const t of Object.values(m)) assert.strictEqual([...t].length, 129);
 });
 
-// ---- what T602 PRINTS (EPS9 draft, GL0..2.602 printed by the original T602 3.1; tools/dos/printglyphs.py)
+// ---- what T602 PRINTS (EPS9 draft, GL0..2.602 printed by the original T602 3.1)
 // The editor draws placeholder glyphs for some positions; on paper they come out blank. Two positions print a faint
 // sparse dot pattern (a placeholder drawn in the print font): we keep a space there.
 const printed = require('./fixtures/t602-print-glyphs.json');

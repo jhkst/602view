@@ -18,22 +18,22 @@ nebo je převede z příkazové řádky na text, HTML, PDF, SVG a PNG (bez prohl
 * **Browser:** open `index.html` (no build, no server, no network), choose the `.602` file; to see `.PI` pictures choose them in the same
   selection. Pick the charset mode and a printer, the document is drawn again at once. *Print* gives one A4 sheet per Text602 page.
   The online version is at <https://jhkst.github.io/602view/>.
-* **Command line** (Node.js 22 or newer):
+* **Command line** (Node.js 22 or newer, no dependencies to install):
   ```
-  npm install
   node bin/602view.js letter.602 -o letter.pdf
   ```
 
 ## Viewer
 | Control | What it does |
 |---|---|
-| File input (multiple) | the document, and the pictures its `.PI` lines name, chosen together (or drop them on the page) |
-| Latin / Cyrillic | the code page mode; Cyrillic is what Text602 does when started with the `/r` switch |
-| Printer | a [printer profile](#printer-profiles) (page size, font, what the printer can do) |
-| Font | your own font file (TTF, OTF, WOFF, WOFF2) in place of the profile's font, kept until the page is reloaded |
-| as Text602 | pictures only as Text602 itself shows them (black and white); see [Pictures](#pictures) |
+| Open | the document, and the pictures its `.PI` lines name and the `.DBF` of a form, chosen together (or drop them on the page, folders too) |
 | Examples | the synthetic documents of `samples/tests` (when the page is served from a web server) |
-| Print | one A4 sheet per Text602 page; the controls are not printed |
+| Printer | a [printer profile](#printer-profiles) (page size, font, what the printer can do); the menu `...` says what the chosen one does |
+| Latin / Cyrillic | the code page mode; Cyrillic is what Text602 does when started with the `/r` switch |
+| Print | one A4 sheet per Text602 page; the bar is not printed |
+| `...` menu | your own font file (TTF, OTF, WOFF, WOFF2) in place of the profile's font, kept until the page is reloaded; *Pictures as Text602*: only the pictures Text602 itself shows (black and white), the others get a frame that says why (see [Pictures](#pictures)) |
+
+The page works on a phone as well: on a narrow window the sheet shrinks to the width of the window, and Examples and Print move into the `...` menu, which opens from the bottom. The colours follow the light or dark setting of the system.
 
 Links such as `index.html?doc=samples/tests/T05STYLE.602&cyr=1&profile=a4-paper` open a document straight away (needs a web server; the
 pictures named in the document are fetched from the same folder).
@@ -67,6 +67,7 @@ cat letter.602 | 602view -                  # standard input
 | `--engine native\|chrome` | pdf, png: `native` (default) is drawn by this package, `chrome` by an installed Chrome |
 | `--dpi n` | png: resolution (default 100) |
 | `--no-embed-fonts` | html: do not embed IBM Plex Mono |
+| `--list-profiles`, `-v, --version`, `-h, --help` | list the printer profiles, print the version, print the usage |
 
 Exit codes: 0 ok, 1 error, 2 no input, 66 file not found. The text output keeps pages, headers, footers and page numbers; a picture is a `[FILE]` marker with room for its height.
 
@@ -126,25 +127,15 @@ together in the viewer (or keep them in one directory, or give `--data dir`): th
 (`--include-deleted`). The value fills the field and may overflow into the blanks next to it; dates print as `D.M.YYYY`, logical values as `A` or `N`; fields also work in
 headers and footers; `@RP` repeats a block for the remaining records and `@NT` moves to the next one. The rules are in [docs/FORMAT.md](docs/FORMAT.md#mail-merge-forms-of-k602).
 
-## Tests
-The original Text602 3.1 was run in DOSBox-X and driven by script (`tools/dos/`); what it showed and printed was measured, and the tests compare 602view with it:
-the screen and printed glyph of every byte in all six code page modes, page length and margins, headers, footers and numbering, line spacing, high and big lines, `@CP`, soft line ends,
-pictures and mail merge.
-
-[`samples/tests/`](samples/tests/README.md) holds 18 synthetic documents (all text is original or a public pangram) with the printouts of this program (`print-viewer/`).
-With a copy of Text602 you can print them with the original too and `npm test` then checks that every document has the same pages and that the lines stand in the same places.
-
 ## Development
 ```
 npm install
 npm run lint             # ESLint over the whole package
-npm test                 # node:test, under a minute (jsdom is the reference for the mini DOM)
+npm test                 # node:test, about a minute (jsdom is the reference for the mini DOM)
 T602_CORPUS=<dir> npm test   # plus tests over your own collection of real documents
 npm run render-samples   # print the samples with this program; npm run check-render compares with the stored ones
 ```
-* Real documents are never part of the repository: `.gitignore` blocks `*.602` and `*.t602` (the synthetic samples are the exception). With `T602_CORPUS` every distinct document of a folder is rendered
-  in both code page modes and checked for exceptions, lost characters and page structure.
-* `tools/dos/` needs DOSBox-X, Xvfb, xdotool, ImageMagick and your own copy of Text602.
+* [`samples/tests/`](samples/tests/README.md) holds 18 synthetic documents with the printouts of this program; the original Text602 is needed only to make its own printouts.
 * The same folder runs on Node.js 22, 24 and 26 (GitHub Actions, `.github/workflows/test.yml`).
 
 | Path | What it is |
@@ -167,9 +158,12 @@ Text602 is a product of Software602; this project is independent of it and conta
 ## Related projects
 Other ways to open Text602 files:
 * Text602 itself in DOSBox
+* [Retro602](https://github.com/mariolacko/Retro602) ([online](https://602.zdrojak.dev/)): the DOS editors Text602 and Calc602 recreated in JavaScript, with their menus and file formats
 * [T602VW](http://mazyland.cz/t602vw/): a viewer for Windows 9x/NT
 * [T602 filter in LibreOffice](https://github.com/LibreOffice/core/tree/master/filter/source/t602) and
   [in Apache OpenOffice](https://github.com/apache/openoffice/tree/trunk/main/filter/source/t602)
+* [T602Konvertilo](https://github.com/ma-ta/t602konvertilo): Text602 to the Pandoc document format, so to anything Pandoc writes (in development)
+* [wp2latex](https://sourceforge.net/projects/wp2latex/): a WordPerfect to LaTeX converter that also has a Text602 reader
 * [T602-HTML](http://srnet.cz/~stepan/sw/t602html.shtml): a converter to HTML in Turbo Pascal
 * [t602 to ASCII](http://www.linux.cz/pipermail/linux/1998-June/020838.html): a small C converter
 * [Convert 602](https://github.com/melimat/Convert602): converts *to* the T602 format
