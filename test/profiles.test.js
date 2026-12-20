@@ -127,7 +127,7 @@ test('clean profile: line height equals the box drawing glyph height (frames are
 test('a user font replaces the profile font and keeps the width of a character (columns do not move)', () => {
   const none = P.css(P.get('clean'), '#x');
   const narrow = P.css(P.get('clean'), '#x', { fontFamily: '"My Font"', advance: 0.5 });
-  assert.match(narrow, /font-family:"My Font", 'IBM Plex Mono'/);
+  assert.match(narrow, /font-family:"My Font", "T602 Box", 'IBM Plex Mono'/);
   assert.match(none, /font-size:15\.3846px/);
   assert.match(narrow, /font-size:18\.4615px/); // 15.3846 * 0.6 / 0.5
   assert.match(P.css(P.get('a4-paper'), '#x', { fontFamily: '"F"', advance: 0.6 }), /font-size:4\.2333mm/);
@@ -167,4 +167,11 @@ test('a fluid page is not capped to the width of the window: the viewer shrinks 
     assert.ok(!/max-width:\s*calc\(/.test(css), id + ': max-width calc(...) must not stay');
     assert.match(css, /max-width:\s*none/, id + ': explicitly no cap');
   }
+});
+
+test('the box drawing glyphs of every profile come from the bundled font: a device without Courier must not put in a font of another width', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', '602.css'), 'utf8');
+  assert.match(css, /font-family: 'T602 Box'[^}]*unicode-range: U\+2500-259F/);
+  for (const p of P.list()) assert.match(P.css(P.get(p.id), '#c'), /font-family:"T602 Box", /, p.id);
+  assert.match(P.css(P.get('a4-paper'), '#c', { fontFamily: '"U"', advance: 0.6 }), /font-family:"U", "T602 Box", /, 'the font of the user is the first');
 });

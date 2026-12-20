@@ -184,7 +184,8 @@ const T602Profiles = (() => {
     function css(profile, scope, opts = {}) {
         const p = profile, pg = p.page;
         const userScale = opts.fontFamily && opts.advance > 0 ? PLEX_ADVANCE / opts.advance : 1;
-        const f = opts.fontFamily ? { ...p.font, family: `${opts.fontFamily}, ${p.font.family}` } : p.font;
+        // the box drawing glyphs of every profile come from the bundled font (602.css, 'T602 Box'): a font of the device without them would put in another width
+        const f = { ...p.font, family: opts.fontFamily ? `${opts.fontFamily}, "T602 Box", ${p.font.family}` : `"T602 Box", ${p.font.family}` };
         const page = `${scope} .c602.page`;
         const out = [];
         let size, line;
