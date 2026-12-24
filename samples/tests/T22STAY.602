@@ -1,0 +1,40 @@
+@CT 0
+@LM 1
+@RM 65
+@PL 40
+@MT 3
+@MB 3
+@PN 1
+@OP
+@LH 6
+N00
+BBB1
+BBB2 longer
+
+BBB3 n
+WW1
+WW2 n
+HH1
+HH2
+HH3
+N01
+UU1
+UU2 u
+uu n
+    
+N02
+@LH 3
+N03
+KK1
+KK2
+N04
+.PA
+@LH 6
+PP1
+PP2 n
+PP3
+.PA
+@LH 4
+QQ1
+QQ2
+QQ3

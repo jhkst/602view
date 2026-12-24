@@ -100,6 +100,11 @@ docs.T20END = { cs: Charset.KEYBCS2, lines: ['@CT 0', '@PL 55', '@MT 3', '@MB 3'
 docs.T21LH = { cs: Charset.KEYBCS2, lines: ['@CT 0', '@LM 1', '@RM 65', '@PL 60', '@MT 3', '@MB 3', '@PN 1', '@OP', '@LH 3', 'AAAA', '{H}BBBB{H}', 'CCCC', '@LH 4', 'DDDD', '{H}EEEE{H}', 'FFFF',
   '@LH 5', 'GGGG', 'HHHH', '@LH 2', 'IIII', 'JJJJ', '@LH 6', 'KKKK', '{H}LLLL{H}', 'MMMM', 'NNNN'] };
 
+// A style is a toggle: it stays on over the ends of lines (also over an empty one) and pages, and the toggles of two styles may cross (bold on, underline on, bold off).
+// An @LH behind a page break counts from the first line of the page, and a line of high blanks is as high as a normal one.
+docs.T22STAY = { cs: Charset.KEYBCS2, lines: ['@CT 0', '@LM 1', '@RM 65', '@PL 40', '@MT 3', '@MB 3', '@PN 1', '@OP', '@LH 6', 'N00', '{B}BBB1', 'BBB2 longer', '', 'BBB3{B} n', '{W}WW1', 'WW2{W} n',
+  '{H}HH1', 'HH2', 'HH3{H}', 'N01', '{B}{U}UU1', 'UU2{B} u', 'uu{U} n', '{H}    {H}', 'N02', '@LH 3', 'N03', '{H}KK1', 'KK2{H}', '{B}N04', '.PA', '@LH 6', 'PP1', 'PP2{B} n', 'PP3', '.PA', '@LH 4', 'QQ1', 'QQ2', 'QQ3'] };
+
 // Mail merge (K602 forms): T18MERGE.602 is a form with @DF T18MERGE.DBF; each record is printed on its own page. The printout of the original
 // T602 (print/T18MERGE) was made with a T602 build that supports the merge (see docs/FORMAT.md); the plain T602 3.1 prints such a form as it is.
 docs.T18MERGE = { cs: Charset.KEYBCS2, merge: true, lines: ['@CT 0', '@PL 30', '@MT 3', '@MB 3', '@OP', '@LH 6', '@DF T18MERGE.DBF',
@@ -133,6 +138,7 @@ const TITLES = {
   T15PICT: ['Pictures (.PI)', 'Obrázky (.PI)'], T16CMD: ['Unknown and ignored commands', 'Neznámé a ignorované příkazy'], T17PG: ['Page numbers on again (@PG)', 'Číslo strany znovu zapnuto (@PG)'],
   T18MERGE: ['Mail merge of a form with a .DBF (K602)', 'Sloučení formuláře s .DBF (K602)'],
   T19CAP: ['Lines per page with a high line', 'Počet řádků na stránce s vysokým řádkem'], T20END: ['The last line fills the page', 'Poslední řádek zaplní stránku'], T21LH: ['Line spacing and high lines', 'Řádkování a vysoké řádky'],
+  T22STAY: ['Styles over line and page ends', 'Styly přes konec řádku a strany'],
 };
 fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(Object.keys(docs).map(n => ({ name: n, flags: docs[n].flags || '', pictures: !!docs[n].pictures, title: { en: TITLES[n][0], cs: TITLES[n][1] } })), null, 1) + '\n');
 const manifest = {};

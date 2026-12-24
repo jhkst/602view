@@ -84,6 +84,7 @@
     display: inline-block;
     vertical-align: top;
     position: relative;
+    top: calc(-1 * var(--pic-up, 0) * var(--c602-line, 1.15em));   /* one line below the text above, its gap comes behind the picture */
     box-sizing: border-box;
     width: calc(var(--pic-w, 20) * 1ch);
     height: calc(var(--pic-h, 5) * var(--c602-line, 1.15em));

@@ -90,14 +90,14 @@ const T602Layout = (() => {
         // the first line of a page is at the same place with every @LH, and the step to the next normal line is the @LH of the line above it). A line
         // that is high or big needs two lines above its baseline: its baseline is max(gap of the line above, 2) lines below the baseline above.
         const A = (ASC + DESC) * g.fs;
-        let lineMax = g.lh, lineStart = 0, gapAbove = 1, lineGap = 1;    // gapAbove: the gap behind the line above, in lines (1, 1.5, 2)
+        let lineMax = g.lh, lineStart = 0, lineUp = 0;    // lineUp: how much higher the doubled glyphs of the line are drawn (--c602-up of the writer)
         function placeY(c, top) {                       // baseline of the cell c on a line starting at `top`
             const st = c.st;
             let y = top + (g.lh - A) / 2 + ASC * g.fs;
             if (st.high || st.big) {
                 const yo = -(g.lh / 2 - 0.375 * g.fs);
                 y = top + yo + 2 * ((y - top) - yo);     // doubled down from the baseline above: one line below a normal baseline ...
-                y -= Math.min(1, Math.max(0, c.gapAbove - 1)) * g.lh;   // ... minus what the gap above already moved the paper beyond one line
+                y -= c.lineUp * g.lh;   // ... minus what the gap above already moved the paper beyond one line
             }
             if (st.sup) y -= SUP_SHIFT * g.fs;           // the same numbers as 602.css (vertical-align of the indexes)
             if (st.sub) y += SUB_SHIFT * g.fs;
@@ -134,7 +134,7 @@ const T602Layout = (() => {
                 }
                 eff = { color: null, u };
             }
-            return { ch, x, y: 0, adv: advVisual, size, sx, sy, color, st, face: faceOf(ch, st), eff, advLayout: advVisual, row, rowTop, gapAbove };   // a scaled user font moves the following text, as in the browser
+            return { ch, x, y: 0, adv: advVisual, size, sx, sy, color, st, face: faceOf(ch, st), eff, advLayout: advVisual, row, rowTop, lineUp };   // a scaled user font moves the following text, as in the browser
         }
         function closeLine() {                           // the line is complete: its box height is known, the glyphs get their baselines
             for (let i = lineStart; i < flush.length; i++) { flush[i].y = placeY(flush[i], flush[i].rowTop); flush[i].boxH = lineMax; }
@@ -153,7 +153,7 @@ const T602Layout = (() => {
                     const tag = child.tagName;
                     if (tag === 'BR') {
                         closeLine();
-                        gapAbove = lineRows > 1 ? 1 : lineGap; lineGap = 1;
+                        lineUp = 0;
                         rowTop += lineRows > 1 ? lineRows * g.lh : lineMax; row += lineRows; lineRows = 1; col = 0; lineMax = g.lh;
                         continue;
                     }
@@ -162,8 +162,8 @@ const T602Layout = (() => {
                         const m = /--c602-box:\s*([\d.]+)/.exec(child.getAttribute('style') || '');
                         const f = m ? parseFloat(m[1]) : 1;
                         lineMax = Math.max(lineMax, g.lh * f);
-                        if (cls.includes('lineMark')) lineGap = f;
                     }
+                    if (cls.includes('highFont') || cls.includes('bigFont')) lineUp = parseFloat(child.style.getPropertyValue('--c602-up')) || 0;
                     if (cls.includes('picture')) { picture(child); continue; }
                     const inner = stack.concat(cls);
                     walk(child, inner, running || cls.includes('running'), styleOf(inner));
@@ -177,7 +177,7 @@ const T602Layout = (() => {
             const img = box.querySelector('img');
             const label = box.querySelector('.pictureLabel');
             const x = col + left * g.cell;
-            const im = { x, y: rowTop, w: w * g.cell, h: h * g.lh, rotation: 0, inverse: false, src: null, placeholder: !img, label: label ? label.textContent : '' };
+            const im = { x, y: rowTop - (parseFloat(box.style.getPropertyValue('--pic-up')) || 0) * g.lh, w: w * g.cell, h: h * g.lh, rotation: 0, inverse: false, src: null, placeholder: !img, label: label ? label.textContent : '' };
             if (img) {
                 im.src = img.getAttribute('src');
                 const m = /rot(\d+)/.exec(img.getAttribute('class') || ''); im.rotation = m ? +m[1] : 0;

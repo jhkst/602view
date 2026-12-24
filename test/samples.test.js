@@ -132,3 +132,48 @@ test('the page that T602 ejects after a last line that filled the page is blank:
   assert.strictEqual(pages[1].querySelectorAll('.running').length, 0);
   assert.strictEqual(pages[1].textContent.trim(), '');
 });
+
+// ---- places of the lines, measured in printouts of the original T602 (bottoms of the glyphs in lines of 30 px, from the first line of the page)
+const { sheets, toText } = require('../602export.js');
+const linesOf = bytes => sheets(bytes, { profile: 'epson9-draft' }).map(s => {
+  const at = new Map();
+  for (const r of s.runs) at.set(r.y.toFixed(3), r.y / s.geometry.lh);
+  const ys = [...at.values()].sort((a, b) => a - b);
+  return ys.map(y => +(y - ys[0]).toFixed(2));
+});
+
+test('T22STAY: a style that stays on over the ends of lines and pages leaves every line in its place', () => {
+  const doc = fs.readFileSync(path.join(DIR, 'T22STAY.602'));
+  assert.deepStrictEqual(linesOf(doc), [[0, 1, 2, 4, 5, 6, 8, 10, 12, 13, 14, 15, 16, 18, 19, 21, 23, 25], [0, 1, 2], [0, 1.5, 3]]);
+  assert.match(toText(doc), /BBB1\nBBB2 longer\n\nBBB3 n\nWW1\nWW2 n\nHH1\n\nHH2\n\nHH3\n\nN01\nUU1/);
+});
+
+test('crossing toggles: a style goes off where its own toggle is, the others stay', () => {
+  const el = render('', Buffer.from('a\x02b\x13c\x02d\x13e\r\n', 'latin1'));
+  const on = ch => { const out = []; const walk = (n, cls) => { for (const c of n.childNodes) { if (c.nodeType === 3) { if (c.nodeValue === ch) out.push(...cls); } else walk(c, cls.concat([...c.classList].filter(x => /bold|underline/.test(x)))); } }; walk(el.querySelector('.page'), []); return out.sort().join('+'); };
+  assert.deepStrictEqual(['a', 'b', 'c', 'd', 'e'].map(on), ['', 'bold', 'bold+underline', 'underline', '']);
+});
+
+test('a picture starts one line below the text above, the gap of that text comes behind it (also before a high line)', () => {
+  const pic = '.PI NONE.TIF,3,24,20', L = ['@PL 60', '@MT 3', '@MB 3', '@OP', '@LH 6', 'AAAA', pic, 'BBBB', 'CCCC', '@LH 3', 'DDDD', pic, 'EEEE', 'FFFF', pic, '\x10GGGG\x10', 'HHHH', '@LH 4', 'IIII', pic, 'JJJJ', 'KKKK'];
+  const s = sheets(Buffer.from(L.join('\r\n') + '\r\n', 'latin1'), { profile: 'epson9-draft' })[0], lh = s.geometry.lh;
+  const y = t => s.runs.find(r => r.text === t).y, r2 = v => +v.toFixed(2);
+  assert.deepStrictEqual(['AAAA', 'BBBB', 'CCCC', 'DDDD', 'EEEE', 'FFFF', 'GGGG', 'HHHH', 'IIII', 'JJJJ', 'KKKK'].map(t => r2((y(t) - y('AAAA')) / lh)), [0, 4, 5, 6, 11, 13, 18, 20, 22, 26.5, 28]);
+  assert.deepStrictEqual(s.images.map(i => r2((i.y - s.images[0].y) / lh + 1)), [1, 7, 14, 23]);
+});
+
+// every line of a document with something to print is one line of a page (two lines that ran into one were invisible to tests that only search for the text)
+test('no line of a sample document is lost or runs into another one', () => {
+  for (const name of Object.keys(manifest)) {
+    if (['T16CMD', 'T17PG', 'T18MERGE'].includes(name)) continue;          // unknown commands are text there, the form is printed once per record
+    const src = fs.readFileSync(path.join(DIR, name + '.602')).toString('latin1').split('\x1a')[0].split('\n').filter(l => !/^[@.]/.test(l) && [...l].some(c => c > ' ' && !'\x7f\x8d\xad\xfe\xff'.includes(c)));
+    let got = 0;
+    for (const p of render(name).querySelectorAll('.page')) {
+      let text = '';
+      const walk = n => { for (const c of n.childNodes) { if (c.nodeType === 3) text += c.nodeValue; else if (c.nodeName === 'BR') text += '\n'; else if (!/running|picture/.test(c.className)) walk(c); } };
+      walk(p);
+      got += text.split('\n').filter(l => l.trim()).length;
+    }
+    assert.strictEqual(got, src.length, name);
+  }
+});

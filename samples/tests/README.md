@@ -24,6 +24,7 @@ and `manifest.json` records the driver, the T602 switch and the number of pages.
 | `T19CAP` | 62 numbered lines, the 3rd one high: a page holds 49 lines (a high line counts as one), 2 pages | EPS9 draft |
 | `T20END` | 49 lines, the last one fills the page, and the terminator of the last line makes a blank 2nd page | EPS9 draft |
 | `T21LH` | `@LH 3`, `4`, `5`, `2` and `6` with high lines between them: the text stands at the top of its line, the gap is below it (`@LH 5` and `2` are single), a high line is `max(gap above, 2)` lines below the baseline above | EPS9 draft |
+| `T22STAY` | styles that stay on over the ends of lines and pages, crossing toggles, `@LH` behind a page break, a high line of blanks, 3 pages | EPS9 draft |
 | `T18MERGE` | a form with `@DF T18MERGE.DBF` (file next to it): 3 records, field widths, overflow into blanks, dates, logical values; 3 pages. The printout comes from a T602 build with K602 support | EPS9 draft |
 
 ## Two sets of printouts

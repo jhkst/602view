@@ -180,6 +180,15 @@
   }
  },
  {
+  "name": "T22STAY",
+  "flags": "",
+  "pictures": false,
+  "title": {
+   "en": "Styles over line and page ends",
+   "cs": "Styly přes konec řádku a strany"
+  }
+ },
+ {
   "name": "T18MERGE",
   "flags": "",
   "pictures": false,

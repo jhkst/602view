@@ -52,7 +52,7 @@ The glyph of every byte 0x80-0xFF was compared with the tables in all six modes 
   contain no `09` (the Tab key inserts blanks).
 * The other bytes below 0x20 that the editor does not write (`00`, `05`-`08`, `0B`, `0C`, `0E`, `1B`, `1C`, `1E`, `1F`) are not printed, not even as a blank; the editor draws symbols for them.
   `7F` prints as a blank (the editor draws a house).
-* A style toggle that is never closed stays on for the following lines.
+* A style toggle stays on until it comes again: over the ends of lines, empty lines and pages, and the toggles of two styles may cross (bold on, underline on, bold off; `T22STAY`).
 
 ## Commands
 
@@ -86,7 +86,8 @@ The glyph of every byte 0x80-0xFF was compared with the tables in all six modes 
   (`@LH 6` = 1 line, `4` = 1.5, `3` = 2; other values count as 1), also where the `@LH` changes, and the first line of a page is at the same place with every `@LH`.
   A line with high (`10`) or big (`1D`) text needs two lines of paper above its baseline: its baseline is `max(gap of the line above, 2)` lines below the baseline above
   (`T21LH`: 2, 2, 2 lines after `@LH 3`, 4 and 6), and the next line is below it by the gap of the high line itself. The enlarged glyphs are doubled upwards from the baseline,
-  nothing is drawn into the line above. Wide, bold, italic, underline and indices do not change the height.
+  nothing is drawn into the line above. Wide, bold, italic, underline and indices do not change the height,
+  neither does a high or big line of blanks. An `@LH` behind a page break counts from the first line of the page.
 * **Lines per page:** with `@PL 55` and margins 3 + 3 a page holds 49 text lines. A line counts as its `@LH` (1, 1.5 or 2 lines: 49, 33 and 25 lines of a page), but a **high or big
   line counts as ONE line** although it uses two lines of paper: a page of high lines holds 49 of them, the paper runs on past the page (measured with 62 numbered lines: 49 + 13
   with and without a high line; 25 + 25 + 12 with `@LH 3`; 33 + 29 with `@LH 4`).
@@ -108,7 +109,7 @@ Text602 refuses an invalid `.PI` line and **stops printing there**: fewer than f
 "Chybný příkaz pro vložení obrázku .PI"; a missing picture file gives "Soubor nebyl nalezen"; a height of 0 stops it silently and a width of 0 crashes it ("integer divide by 0").
 602view goes on with the rest of the document: such a line shows no picture, takes no room, and is reported to the log (a picture file that is not found is a framed placeholder with its name).
 
-* The picture replaces the `.PI` line and takes `rows` lines: the next text line is `rows + 1` lines below the previous one. The left margin is in columns (10 columns = 150 px at 10 cpi).
+* The picture replaces the `.PI` line and takes `rows` lines: it starts one line below the text line above it, and the gap of that line (its `@LH`) comes behind the picture: the next text line is `rows` lines and that gap below the previous one. The left margin is in columns (10 columns = 150 px at 10 cpi).
 * The editor **stretches the picture to rows x columns** (the aspect ratio is not kept); a rotation by 90 turns the stretched picture. 602view draws it the same way.
 * A picture that does not fit on the rest of the page moves to the next page, the line before it stays behind.
 * The file is looked for by its name only (after the last `\` or `/`), in the folders the viewer or the command line was given, never in the folder of a path in the document.

@@ -39,6 +39,7 @@ class DOMWriter {
         this.charOnLineCounter = 0;
 
         this.readingHeader = true;
+        this.styles = [];       // the style classes that are on, in the order of their spans (the last one is the innermost)
         this.lineOpen = false;
         this.lineTall = false;
         this.curLineSpacing = 1;
@@ -75,12 +76,8 @@ class DOMWriter {
     newPage() {
         const pageClass = 'page';
 
-        let copyStyles = null;
-        if (this.currentTag.tagName === 'SPAN') {
-            copyStyles = this.currentTag.className.split(' ').filter(c => c && c !== this.allTagClass);
-            copyStyles.forEach(c => this.#switchStyleClass(c));
-        }
         if (this.currentPageTag) {
+            this.#closeSpans(0);
             this.#closePage();
         }
 
@@ -97,6 +94,7 @@ class DOMWriter {
         this.pageLinesCounter = 0;
         this.tallExtra = 0;   // what high/big lines add to the paper: the page is that much taller, but they do not count against @PL (see writeChar)
         this.prevSpacing = 1;
+        this.pictureGap = 0;    // the gap of the text line above a picture, which T602 feeds behind the picture
         this.lineOpen = true;
         this.lineTall = false;
 
@@ -110,9 +108,7 @@ class DOMWriter {
         // page would be lost: the first text line gets its mark again.
         if (this.lineHeight !== DW_Const.LineHeight.SINGLE) { this.#setLineClass(); this.#markLine(); }
 
-        if (copyStyles) {
-            copyStyles.forEach(c => this.#switchStyleClass(c));
-        }
+        this.#openSpans(0);
     }
 
     // header, footer and page number are page furniture: a span a profile may mute
@@ -127,12 +123,9 @@ class DOMWriter {
         return text ? text.replace(/#/g, String(this.currentPageNumber)) : '';
     }
 
-    // append a <br> + left margin to the current page and advance the open line
+    // append a <br> + left margin to the current page and advance the open line (the spans of the styles are closed: the text of a line stands in its line)
     #lineBreak(spacing) {
-        let tag = this.currentTag;
-        if (tag.tagName === 'SPAN') {
-            tag = tag.parentElement;
-        }
+        const tag = this.currentPageTag;
         tag.appendChild(this.doc.createElement('br'));
         tag.appendChild(this.doc.createTextNode(this.#leftMarginSpaces()));
         this.pageLinesCounter += spacing;
@@ -140,9 +133,7 @@ class DOMWriter {
 
     #closePage() {
         // leave any open styles, pad to the last line, write the footer there
-        while (this.currentTag !== this.currentPageTag && this.currentTag.parentElement) {
-            this.currentTag = this.currentTag.parentElement;
-        }
+        this.#closeSpans(0);
         while (this.pageLinesCounter < this.pageLength - 1) {   // counted lines: the number stands on the paper line that follows the second lines of the high ones (measured)
             this.#lineBreak(1);
         }
@@ -162,12 +153,12 @@ class DOMWriter {
     }
 
     endDocument(opts) {
-        if (!this.pagesMade) this.newPage();
+        if (!this.pagesMade) this.newPage();            // a document without any text (settings only) is one empty page, not nothing
         if (opts && opts.openLine && this.pagesMade && !this.readingHeader) {   // the terminator of the last line starts one more line
             const pages = this.pagesMade;
             this.newLine();
             this.ejectedBlank = this.pagesMade > pages;
-        }            // a document without any text (settings only) is one empty page, not nothing
+        }
         if (this.currentPageTag) {
             this.#closePage();
         }
@@ -200,11 +191,23 @@ class DOMWriter {
         }
     }
 
+    // A style is a toggle and stays on until it comes again, over the ends of lines and pages and in any order (bold on, underline on, bold off):
+    // the spans of the styles that were opened after it are closed with it and opened again.
     #switchStyleClass(className) {
-        if (this.currentTag.className.split(' ').includes(className)) {
-            this.#adjustStyle(this.currentTag);
-            this.currentTag = this.currentTag.parentElement;
-        } else {
+        const at = this.styles.indexOf(className);
+        if (at < 0) {
+            this.styles.push(className);
+            if (this.currentPageTag) this.#openSpans(this.styles.length - 1);
+            return;
+        }
+        if (this.currentPageTag) this.#closeSpans(at);
+        this.styles.splice(at, 1);
+        if (this.currentPageTag) this.#openSpans(at);
+    }
+
+    // open the spans of the styles from number `from` on, one in the other
+    #openSpans(from) {
+        for (const className of this.styles.slice(from)) {
             const span = this.doc.createElement('span');
             span.className = [this.allTagClass, this.currentClasses, className].join(' ');
             if ((className === 'highFont' || className === 'bigFont') && this.#tallUp() > 0) span.style.setProperty('--c602-up', String(this.#tallUp()));
@@ -213,31 +216,48 @@ class DOMWriter {
         }
     }
 
+    // close the open spans down to the style number `from`; a span without text is dropped
+    #closeSpans(from) {
+        const depth = n => { let d = 0; for (let t = n; t && t !== this.currentPageTag; t = t.parentElement) d++; return d; };
+        for (let d = depth(this.currentTag); d > from; d--) {
+            const span = this.currentTag;
+            this.currentTag = span.parentElement;
+            if (span.childNodes.length) this.#adjustStyle(span); else span.remove();
+        }
+    }
+
     #adjustStyle(tag) { // adjust width of span of wide and big font
         // em, not px: the font size changes with the printer profile and for printing
-        const w = tag.getBoundingClientRect().width;
+        // (a wide span in a stretched one is measured with the stretch of its parent)
+        const up = tag.parentElement && tag.parentElement.closest ? tag.parentElement.closest('.wideFont, .bigFont') : null;
+        const w = tag.getBoundingClientRect().width / (up && up.offsetWidth ? Math.max(1, Math.round(up.getBoundingClientRect().width / up.offsetWidth)) : 1);
         const win = this.doc.defaultView, fs = parseFloat(win && win.getComputedStyle ? win.getComputedStyle(tag).fontSize : '') || 0;
         if (w > 0) {
             tag.style.width = fs > 0 ? +(w / fs).toFixed(4) + 'em' : w + 'px';
         } else {
             // no layout available (rendering without a browser, e.g. the command line tool): characters of a monospaced font
             // (the browser measures the box after its transform, so wide and big text and scaled user fonts count twice the width)
-            let k = 1;
-            for (const c of tag.className.split(/\s+/)) { if (c === 'wideFont' || c === 'bigFont') k *= 2; else if (this.userScaleX[c]) k *= this.userScaleX[c]; }
-            tag.style.width = +(tag.textContent.length * this.advanceEm * k).toFixed(4) + 'em';
+            const chars = n => {
+                if (n.nodeType === 3) return n.nodeValue.length;
+                let k = 1, sum = 0;
+                for (const c of (n.className || '').split(/\s+/)) { if (c === 'wideFont' || c === 'bigFont') k *= 2; else if (this.userScaleX[c]) k *= this.userScaleX[c]; }
+                for (const m of n.childNodes) sum += chars(m);
+                return sum * k;
+            };
+            tag.style.width = +(chars(tag) * this.advanceEm).toFixed(4) + 'em';
         }
     }
 
     writeChar(utf8Char) {
         if (this.charFilter) utf8Char = this.charFilter(utf8Char);
         this.currentTag.appendChild(this.doc.createTextNode(utf8Char));
-        // if it's wide or big font add 2 spaces
-        const classNames = this.currentTag.className.split(' ');
-        if (classNames.includes('highFont') || classNames.includes('bigFont')) {
-            if (!this.lineTall) this.#markTall();
+        // blanks alone do not make a line high (measured in T602: a line of high blanks is as high as a normal one)
+        if (!this.lineTall && utf8Char.trim() && (this.styles.includes('highFont') || this.styles.includes('bigFont'))) {
+            this.#markTall();
             this.lineTall = true;
         }
-        if (classNames.includes('wideFont') || classNames.includes('bigFont')) {
+        // wide and big text takes two columns
+        if (this.styles.includes('wideFont') || this.styles.includes('bigFont')) {
             this.charOnLineCounter += 2;
         } else {
             this.charOnLineCounter++;
@@ -297,9 +317,13 @@ class DOMWriter {
             this.newPage();
             this.lineOpen = false;
         }
-        let tag = this.currentTag;
-        while (tag.tagName === 'SPAN' && tag.parentElement) tag = tag.parentElement;
+        this.#closeSpans(0);
+        this.#dropLineMark();
+        const tag = this.currentPageTag;
         const box = this.doc.createElement('span');
+        // measured in T602: a picture starts one line below the text line above it whatever the @LH, and the gap of that line comes behind the picture
+        this.pictureGap = this.prevSpacing;
+        if (this.prevSpacing > 1) box.style.setProperty('--pic-up', String(this.prevSpacing - 1));
         box.className = [this.allTagClass, 'picture'].join(' ');
         box.style.setProperty('--pic-h', String(h));
         box.style.setProperty('--pic-w', String(pic.width));
@@ -335,6 +359,7 @@ class DOMWriter {
         tag.appendChild(box);
         this.pageLinesCounter += h - 1; // the picture's first line is the current one
         this.curLineSpacing = 1;
+        this.#openSpans(0);
     }
 
     // move to the next line; returns true if a new page was started
@@ -345,10 +370,13 @@ class DOMWriter {
             this.curLineSpacing = this.#lineSpacing();
             return true;
         }
+        this.#closeSpans(0);
         this.#lineBreak(spacing);
-        this.prevSpacing = spacing;
+        this.prevSpacing = this.pictureGap || spacing;
+        this.pictureGap = 0;
         this.curLineSpacing = this.#lineSpacing();
         this.#markLine();
+        this.#openSpans(0);
         return false;
     }
 
@@ -359,19 +387,25 @@ class DOMWriter {
         this.currentClasses.push(classPrefix + this.lineHeight);
     }
 
+    #dropLineMark() {
+        const m = this.lineMarkTag;
+        if (m && m.line === this.pageLinesCounter && m.page === this.currentPageTag) m.span.remove();
+        this.lineMarkTag = null;
+    }
+
     // The gap behind a line is the line height that was in effect while the line was written (T602, E_LHM.602): every line that starts
     // under @LH 1.5 or 2 carries an empty span of that height, the layout (and a browser) makes the whole line box that high.
     #markLine() {
+        this.#dropLineMark();            // an @LH on the open first line of a page replaces the mark that the page started with (measured in T602)
         if (this.lineHeight === DW_Const.LineHeight.SINGLE) return;
-        let tag = this.currentTag;
-        if (tag.tagName === 'SPAN') tag = tag.parentElement;
         const span = this.doc.createElement('span');
         span.className = [this.allTagClass, 'lineHeight' + this.lineHeight, 'lineMark'].join(' ');
         span.style.setProperty('--c602-box', String(this.#lineSpacing()));
-        tag.appendChild(span);
+        this.currentPageTag.appendChild(span);
+        this.lineMarkTag = { span, line: this.pageLinesCounter, page: this.currentPageTag };
     }
 
-    // High and big text (T602, measured with X_LHC): the baseline of such a line is max(gap of the line above, 2) lines below the baseline above, and the next
+    // High and big text (T602, measured with T21LH): the baseline of such a line is max(gap of the line above, 2) lines below the baseline above, and the next
     // line is the gap of the line itself below it. The doubled glyphs are drawn one line below a normal baseline (the transform of .highFont), so after a gap of 1.5 or
     // 2 lines they are drawn `up` lines higher, and the line is `extra` = 1 - up lines taller than its gap (the paper that the doubled glyphs need before the next line).
     #tallUp() { return Math.min(1, Math.max(0, this.prevSpacing - 1)); }

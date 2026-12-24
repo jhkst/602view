@@ -88,7 +88,7 @@ async function probeAdvance(page) {
     const page = await (await browser.newContext({ viewport: vp })).newPage();
     await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
     const profiles = await page.evaluate(() => T602Profiles.list().map(p => p.id));
-    for (const sample of ['T05STYLE', 'T14BOX', 'T21LH']) {
+    for (const sample of ['T05STYLE', 'T14BOX', 'T21LH', 'T22STAY']) {
       await page.setInputFiles('#fileInput', [path.join(SAMPLES, sample + '.602')]);
       await page.waitForSelector('#content .c602.page');
       // render the same document with every profile, one after another: the second and later renders happen in a shrunk page
@@ -110,7 +110,7 @@ async function probeAdvance(page) {
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (over > 1) fail(`${tag}: the page scrolls sideways by ${over}px`);
         // 4. the lines are where the native writers put them: the text at the top of its line, the gap below, a high line max(gap above, 2) lines below the baseline above
-        if (sample === 'T21LH') {
+        if (sample === 'T21LH' || sample === 'T22STAY') {
           const sh = sheets(fs.readFileSync(path.join(SAMPLES, sample + '.602')), { profile: id })[0];
           const ys = [...new Set(sh.runs.filter(r => r.text.trim()).map(r => Math.round(r.y * 1000) / 1000))].sort((a, b) => a - b);
           const want = ys.slice(1).map((y, i) => (y - ys[i]) / sh.geometry.lh), { linePx, steps: got } = await baselineSteps(page);
