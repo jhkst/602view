@@ -9,7 +9,7 @@
     "check-viewer": "node tools/check-viewer.js",
     "pack-check": "npm pack --dry-run"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Viewer and converter for documents of the DOS word processor Text602 (.602, .t602): browser, command line, printer profiles",
   "license": "MIT",
   "repository": {
